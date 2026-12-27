@@ -6,7 +6,21 @@ import java.util.Locale;
 final class VisualStyle {
  static final String[] FONT_NAMES = {"Site default", "Sans serif", "Serif", "Monospace"};
  private static final String[] FONT_VALUES = {"", "sans-serif", "serif", "monospace"};
+ static final String[] PALETTE_NAMES = {"Site default", "Black", "White", "Parchment"};
+ private static final String[][] PALETTE_COLORS = {{ "","" }, {"#FFFFFF","#000000"}, {"#000000","#FFFFFF"}, {"#382C21","#F2E5C4"}};
  private VisualStyle() {}
+
+ static String paletteText(int index) { return PALETTE_COLORS[index][0]; }
+ static String paletteBackground(int index) { return PALETTE_COLORS[index][1]; }
+ static String paletteName(String text, String background) {
+  for (int i=0; i<PALETTE_NAMES.length; i++)
+   if (PALETTE_COLORS[i][0].equals(text) && PALETTE_COLORS[i][1].equals(background)) return PALETTE_NAMES[i];
+  return "Custom";
+ }
+ static String rgb(int red, int green, int blue) {
+  return String.format(Locale.ROOT, "#%02X%02X%02X", channel(red), channel(green), channel(blue));
+ }
+ private static int channel(int value) { return Math.max(0, Math.min(255,value)); }
 
  static int zoom(String value) {
   try { return Math.max(50, Math.min(300, Integer.parseInt(value.trim()))); }

@@ -26,6 +26,11 @@ jobs:
           packages: 'platform-tools'
           log-accepted-android-sdk-licenses: false
       - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Visual Style regression checks
+        run: |
+          mkdir -p /tmp/dusty-style-tests
+          javac -d /tmp/dusty-style-tests app/src/main/java/com/purdydesign/dusty/VisualStyle.java tests/VisualStyleTest.java
+          java -cp /tmp/dusty-style-tests com.purdydesign.dusty.VisualStyleTest
       - run: gradle :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:

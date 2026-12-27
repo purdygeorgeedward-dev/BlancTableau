@@ -95,3 +95,19 @@ never runs on push.
 
 ## Pick-up point
 Waiting on a first build and a phone test.
+
+## Visual Style — color selection (Dec 27, 2026)
+Long-press any existing launcher icon → Settings → Visual Style. The Palette
+control sets both text and chat background in one action: Site default, Black
+(white text), White (black text), or Parchment (warm paper #F2E5C4 with dark
+brown #382C21 text). Text color and Chat background also each support the
+native RGB selector (Choose color…), exact RGB hex entry and existing presets.
+The selected color previews in the picker, and changes remain drafts until
+Apply in Visual Style. Reset restores site defaults only after Apply.
+Existing stored values, font/size and advanced CSS are unchanged unless the
+user edits them. Preferences use the existing site prefixes; Claude and Duet
+share the Claude preferences. Custom styling applies only to the existing
+site-specific chat selectors. Verify on Android: preview, apply, cancel,
+reset, reopen/relaunch persistence, site independence, and check readability
+of message surfaces in each site's light/dark modes. No artwork or navigation
+behavior changed.

@@ -28,3 +28,10 @@ Times are Mountain Time (America/Denver).
   switches are kept per site. The ChatGPT icon keeps its old settings.
 - Gemini runs signed out: Google refuses sign-in inside apps' built-in browsers.
 - No build started.
+
+## Dec 27, 2026 — custom colors and parchment
+- Add paired palette choices: Site default, Black, White, Parchment.
+- Native RGB sliders and live color preview for text and chat background;
+  exact hex and existing presets retained. No saved values changed on Cancel.
+- Add VisualStyle regression checks to manual build workflow.
+- No new graphics, no rename, no navigation changes.

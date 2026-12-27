@@ -16,7 +16,7 @@ final class VisualStyleDialog {
  private Spinner family;
  private SeekBar size;
  private TextView sample, percent;
- private Button textButton, backgroundButton;
+ private Button paletteButton, textButton, backgroundButton;
  private String text, background;
 
  VisualStyleDialog(MainActivity activity) {
@@ -56,6 +56,9 @@ final class VisualStyleDialog {
   scale.addView(percent, new LinearLayout.LayoutParams(dp(55),-2));
   row(box, "Size", scale);
 
+  paletteButton = new Button(activity);
+  paletteButton.setOnClickListener(v -> pickPalette());
+  row(box, "Palette", paletteButton);
   textButton = new Button(activity);
   backgroundButton = new Button(activity);
   textButton.setOnClickListener(v -> pickColor(true));
@@ -121,6 +124,7 @@ final class VisualStyleDialog {
   sample.setTextColor(text.isEmpty() ? (dark ? Color.WHITE : Color.BLACK) : Color.parseColor(text));
   sample.setBackgroundColor(background.isEmpty() ? (dark ? 0xff202124 : Color.WHITE) : Color.parseColor(background));
   percent.setText(zoom + "%");
+  paletteButton.setText(VisualStyle.paletteName(text, background));
   textButton.setText(text.isEmpty() ? "Site default" : text);
   backgroundButton.setText(background.isEmpty() ? "Site default" : background);
  }
@@ -129,12 +133,75 @@ final class VisualStyleDialog {
   if (foreground) text = choice; else background = choice;
   refresh();
  }
+ private void pickPalette() {
+  new AlertDialog.Builder(activity).setTitle("Palette")
+   .setItems(VisualStyle.PALETTE_NAMES,(dialog,index) -> {
+    text = VisualStyle.paletteText(index);
+    background = VisualStyle.paletteBackground(index);
+    refresh();
+   }).setNegativeButton("Cancel",null).show();
+ }
  private void pickColor(boolean foreground) {
-  String[] labels = {"Site default","Black","White","Charcoal","Ivory","Blue","Custom hex…"};
+  String[] labels = {"Site default","Black","White","Charcoal","Ivory","Blue","Choose color…","Custom hex…"};
   String[] values = {"","#000000","#FFFFFF","#202124","#FFF6E5","#1368E8"};
   new AlertDialog.Builder(activity).setTitle(foreground ? "Text color" : "Chat background")
-   .setItems(labels,(d,i)-> { if(i < values.length) assign(foreground,values[i]); else customColor(foreground); })
+   .setItems(labels,(d,i)-> { if(i < values.length) assign(foreground,values[i]); else if(i == values.length) chooseColor(foreground); else customColor(foreground); })
    .setNegativeButton("Cancel",null).show();
+ }
+ /** Native RGB sliders allow every opaque RGB color, with a live preview. */
+ private void chooseColor(boolean foreground) {
+  boolean dark = (activity.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+      == Configuration.UI_MODE_NIGHT_YES;
+  String current = foreground ? text : background;
+  int initial = current.isEmpty() ? (foreground ? (dark ? Color.WHITE : Color.BLACK)
+      : (dark ? 0xff202124 : Color.WHITE)) : Color.parseColor(current);
+  int[] channels = {Color.red(initial), Color.green(initial), Color.blue(initial)};
+  LinearLayout box = new LinearLayout(activity);
+  box.setOrientation(LinearLayout.VERTICAL);
+  box.setPadding(dp(20),dp(10),dp(20),0);
+  TextView preview = new TextView(activity);
+  preview.setGravity(android.view.Gravity.CENTER);
+  preview.setPadding(dp(8),dp(12),dp(8),dp(12));
+  box.addView(preview, new LinearLayout.LayoutParams(-1,-2));
+  Runnable update = () -> {
+   String hex = VisualStyle.rgb(channels[0],channels[1],channels[2]);
+   int color = Color.parseColor(hex);
+   preview.setBackgroundColor(color);
+   preview.setTextColor(Color.luminance(color) > 0.179f ? Color.BLACK : Color.WHITE);
+   preview.setText(hex);
+  };
+  String[] labels = {"Red","Green","Blue"};
+  for (int i=0; i<channels.length; i++) {
+   final int index = i;
+   LinearLayout controls = new LinearLayout(activity);
+   controls.setGravity(android.view.Gravity.CENTER_VERTICAL);
+   SeekBar slider = new SeekBar(activity);
+   slider.setMax(255);
+   slider.setProgress(channels[i]);
+   slider.setContentDescription(labels[i]);
+   controls.addView(slider,new LinearLayout.LayoutParams(0,dp(48),1));
+   TextView value = new TextView(activity);
+   value.setText(String.valueOf(channels[i]));
+   value.setGravity(android.view.Gravity.END);
+   controls.addView(value,new LinearLayout.LayoutParams(dp(40),-2));
+   row(box,labels[i],controls);
+   slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+    public void onProgressChanged(SeekBar bar,int progress,boolean fromUser) {
+     channels[index]=progress;
+     value.setText(String.valueOf(progress));
+     update.run();
+    }
+    public void onStartTrackingTouch(SeekBar bar) {}
+    public void onStopTrackingTouch(SeekBar bar) {}
+   });
+  }
+  update.run();
+  ScrollView scroll = new ScrollView(activity);
+  scroll.addView(box);
+  new AlertDialog.Builder(activity).setTitle(foreground ? "Text color" : "Chat background")
+   .setView(scroll).setNegativeButton("Cancel",null)
+   .setPositiveButton("Use color",(dialog,which) ->
+    assign(foreground,VisualStyle.rgb(channels[0],channels[1],channels[2]))).show();
  }
  private void customColor(boolean foreground) {
   EditText edit = new EditText(activity);
