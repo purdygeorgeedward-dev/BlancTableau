@@ -37,6 +37,9 @@ public class MainActivity extends Activity {
  static final String ACTION_SETTINGS = "com.purdydesign.dusty.SETTINGS";
 
  WebView web; ValueCallback<Uri[]> upload;
+ ImageView wallpaper;
+ private android.graphics.Bitmap backgroundBitmap;
+ private ValueCallback<Uri> backgroundPicker;
  // boolean clean; // WebDuster "Clean: ON/OFF" switch, replaced by per-rule switches in Settings
 
  // WebDuster filters, Dec 9, 2026. Now commented-out blocks at the end of dusty-rules.css.
@@ -162,7 +165,7 @@ public class MainActivity extends Activity {
   StringBuilder c = new StringBuilder(VisualStyle.css(prefix,
    prefs().getString(prefix + "visual.font", ""),
    prefs().getString(prefix + "visual.text", ""),
-   prefs().getString(prefix + "visual.background", "")));
+   prefs().getString(prefix + "visual.background", ""), backgroundBitmap != null));
   String lh = prefs().getString("text.lineHeight", "").trim();
   String ls = prefs().getString("text.letterSpacing", "").trim();
   if (!lh.isEmpty() || !ls.isEmpty()) {
@@ -179,6 +182,29 @@ public class MainActivity extends Activity {
  int visualTextZoom() {
   return VisualStyle.zoom(prefs().getString(keyPrefix() + "visual.size",
    prefs().getString("text.size", "100")));
+ }
+ void chooseBackgroundImage(ValueCallback<Uri> callback) {
+  if (backgroundPicker != null) backgroundPicker.onReceiveValue(null);
+  backgroundPicker = callback;
+  Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE);
+  pick.setType("image/*");
+  pick.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"image/jpeg","image/png","image/webp"});
+  try { startActivityForResult(pick,8); }
+  catch (ActivityNotFoundException e) {
+   backgroundPicker = null;
+   callback.onReceiveValue(null);
+   Toast.makeText(this,"No image picker available",Toast.LENGTH_SHORT).show();
+  }
+ }
+ void reloadBackgroundImage() {
+  backgroundBitmap = BackgroundImage.decode(BackgroundImage.current(this,keyPrefix()));
+  if (wallpaper != null) wallpaper.setImageBitmap(backgroundBitmap);
+  showBackgroundForPage(web == null ? null : web.getUrl());
+ }
+ private void showBackgroundForPage(String url) {
+  boolean visible = backgroundBitmap != null && ruled(url);
+  if (wallpaper != null) wallpaper.setVisibility(visible ? View.VISIBLE : View.GONE);
+  if (web != null) web.setBackgroundColor(visible ? android.graphics.Color.TRANSPARENT : android.graphics.Color.WHITE);
  }
  void applyTextZoom() {
   if (web != null) web.getSettings().setTextZoom(visualTextZoom());
@@ -219,7 +245,9 @@ public class MainActivity extends Activity {
  boolean ruled(String url) { if (url == null) return false; return hostIn(Uri.parse(url).getHost(), ruledHosts()); }
 
  void filter() {
-  if (web == null || !ruled(web.getUrl())) return;
+  if (web == null) return;
+  showBackgroundForPage(web.getUrl());
+  if (!ruled(web.getUrl())) return;
   StringBuilder css = new StringBuilder(); JSONArray flags = new JSONArray(); JSONArray texts = new JSONArray();
   for (String s : alwaysOn) css.append(s);
   for (Rule r : rules) if (isOn(r)) {
@@ -252,7 +280,16 @@ public class MainActivity extends Activity {
   // Button toggle=new Button(this);toggle.setText(clean?"Clean: ON":"Clean: OFF");toggle.setOnClickListener(v->{clean=!clean;getPreferences(0).edit().putBoolean("clean",clean).apply();toggle.setText(clean?"Clean: ON":"Clean: OFF");filter();});bar.addView(toggle);
   // Button settingsButton=new Button(this);settingsButton.setText("Settings");settingsButton.setOnClickListener(v->settings());bar.addView(settingsButton,new LinearLayout.LayoutParams(0,-2,1));
   // root.addView(bar);
-  web=new WebView(this);root.addView(web,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);
+  FrameLayout content = new FrameLayout(this);
+  wallpaper = new ImageView(this);
+  wallpaper.setScaleType(ImageView.ScaleType.CENTER_CROP);
+  wallpaper.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+  wallpaper.setVisibility(View.GONE);
+  content.addView(wallpaper,new FrameLayout.LayoutParams(-1,-1));
+  web=new WebView(this);
+  content.addView(web,new FrameLayout.LayoutParams(-1,-1));
+  root.addView(content,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);
+  reloadBackgroundImage();
   WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
   s.setMediaPlaybackRequiresUserGesture(true);
   applyTextZoom();
@@ -261,7 +298,7 @@ public class MainActivity extends Activity {
    @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){if(!r.isForMainFrame())return false;Uri u=r.getUrl();if(trusted(u) || StartPage.sameOrigin(activeStartPage, u.toString()))return false;if("https".equals(u.getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception e){Toast.makeText(getApplicationContext(),"No browser available",0).show();}return true;}
    // Rules go in as early as possible, then again when the page is drawn and when it finishes,
    // so effects are off before they show. The page script re-adds them if the page removes them.
-   @Override public void onPageStarted(WebView v,String url,android.graphics.Bitmap icon){filter();}
+   @Override public void onPageStarted(WebView v,String url,android.graphics.Bitmap icon){showBackgroundForPage(url);filter();}
    @Override public void onPageCommitVisible(WebView v,String url){filter();}
    @Override public void onPageFinished(WebView v,String url){filter();CookieManager.getInstance().flush();}
   });
@@ -278,7 +315,15 @@ public class MainActivity extends Activity {
   if (ACTION_SETTINGS.equals(intent.getAction())) settings();
   else if (Intent.ACTION_MAIN.equals(intent.getAction()) && !activeStartPage.equals(savedStartPage())) openStartPage();
  }
- @Override protected void onActivityResult(int req,int res,Intent data){super.onActivityResult(req,res,data);if(req==7 && upload!=null){upload.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res,data));upload=null;}}
+ @Override protected void onActivityResult(int req,int res,Intent data){
+  super.onActivityResult(req,res,data);
+  if(req==7 && upload!=null){upload.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res,data));upload=null;}
+  if(req==8 && backgroundPicker!=null){
+   ValueCallback<Uri> callback=backgroundPicker; backgroundPicker=null;
+   callback.onReceiveValue(res==RESULT_OK && data!=null ? data.getData() : null);
+  }
+ }
+ @Override protected void onResume(){super.onResume();reloadBackgroundImage();filter();}
  @Override protected void onPause(){super.onPause();CookieManager.getInstance().flush();}
  @Override protected void onSaveInstanceState(Bundle b){b.putString("activeStartPage", activeStartPage);web.saveState(b);super.onSaveInstanceState(b);}
  @Override public void onBackPressed(){if(web.canGoBack())web.goBack();else super.onBackPressed();}

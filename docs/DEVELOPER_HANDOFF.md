@@ -111,3 +111,22 @@ site-specific chat selectors. Verify on Android: preview, apply, cancel,
 reset, reopen/relaunch persistence, site independence, and check readability
 of message surfaces in each site's light/dark modes. No artwork or navigation
 behavior changed.
+
+## Custom raster backgrounds — Dec 27, 2026
+Visual Style → Background image → Choose image… opens the Android file picker
+for JPG, PNG or WebP. A local, center-cropped image preview appears in the
+sample; Apply commits the original selected bytes to app-private storage.
+None or Reset clears the image only on Apply; Cancel preserves the saved
+image. The color/font controls remain independent; choosing a palette keeps
+the current image until the user explicitly chooses None or Reset. The
+Parchment color fallback is now muted beige (#D8C9B5); an actual built-in aged
+paper raster requires the owner's approved artwork. No replacement texture
+has been generated. Users can select their own paper raster immediately.
+The wallpaper is displayed natively behind the WebView, with only structural
+chat backgrounds made transparent. It is not sent into page JavaScript,
+uploaded, or exposed via a file URL. Import is bounded to 16 MiB / 64 MP;
+display decode is sampled to at most about 2048 pixels per side. The original
+selected file is not edited. Existing site scope and navigation are unchanged.
+Device verification: pick image, preview, cancel, apply, reopening, reset,
+invalid/large images, portrait/landscape crop, real chat-surface transparency
+and readability on each service. The built-in paper raster is still pending.

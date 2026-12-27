@@ -7,7 +7,7 @@ final class VisualStyle {
  static final String[] FONT_NAMES = {"Site default", "Sans serif", "Serif", "Monospace"};
  private static final String[] FONT_VALUES = {"", "sans-serif", "serif", "monospace"};
  static final String[] PALETTE_NAMES = {"Site default", "Black", "White", "Parchment"};
- private static final String[][] PALETTE_COLORS = {{ "","" }, {"#FFFFFF","#000000"}, {"#000000","#FFFFFF"}, {"#382C21","#F2E5C4"}};
+ private static final String[][] PALETTE_COLORS = {{ "","" }, {"#FFFFFF","#000000"}, {"#000000","#FFFFFF"}, {"#382C21","#D8C9B5"}};
  private VisualStyle() {}
 
  static String paletteText(int index) { return PALETTE_COLORS[index][0]; }
@@ -44,8 +44,11 @@ final class VisualStyle {
  }
 
  static String css(String prefix, String font, String text, String background) {
+  return css(prefix,font,text,background,false);
+ }
+ static String css(String prefix, String font, String text, String background, boolean raster) {
   String family = fontValue(fontIndex(font)), foreground = color(text), surface = color(background);
-  if (family.isEmpty() && foreground.isEmpty() && surface.isEmpty()) return "";
+  if (family.isEmpty() && foreground.isEmpty() && surface.isEmpty() && !raster) return "";
   String chat, messages;
   if (prefix.equals("claude.")) {
    chat = "main, main [data-testid='chat-scroll-container']";
@@ -58,7 +61,14 @@ final class VisualStyle {
    messages = "[data-message-author-role]";
   } else return "";
   StringBuilder b = new StringBuilder("\n/* Dusty Visual Style */\n");
-  if (!surface.isEmpty()) b.append(chat).append(" {background-color:").append(surface).append("!important;}\n");
+  if (raster) {
+   // Only structural surfaces: let the native wallpaper show through, never restyle images or controls.
+   String containers = "html, body, #root, #__next, " + chat;
+   if (prefix.isEmpty()) containers += ", main .bg-token-main-surface-primary:not(button)";
+   else if (prefix.equals("claude.")) containers += ", main .bg-bg-100:not(button)";
+   else if (prefix.equals("gemini.")) containers += ", chat-window, .chat-container";
+   b.append(containers).append(" {background-color:transparent!important;background-image:none!important;}\n");
+  } else if (!surface.isEmpty()) b.append(chat).append(" {background-color:").append(surface).append("!important;}\n");
   if (!family.isEmpty() || !foreground.isEmpty()) {
    b.append(":is(").append(messages).append("), :is(").append(messages)
     .append(") :is(p,li,blockquote,td,th,dd,dt,h1,h2,h3,h4,h5,h6) {");

@@ -36,3 +36,11 @@ Times are Mountain Time (America/Denver).
 - Add VisualStyle regression checks to manual build workflow.
 - No new graphics, no rename, no navigation changes.
 - Restore previously passing runner SDK setup and Start Page tests from first APK branch; retain manual-only build trigger.
+
+## Dec 27, 2026 — user-selected background raster
+- Add local native wallpaper and document picker; image drafts are private
+  and committed only on Apply. Retain independent text and color selectors.
+- Parchment base adjusted to muted beige. Actual aged paper asset pending
+  owner-provided artwork; no graphics substituted.
+- Regressions cover CSS transparency, existing colors, and supported site scope.
+- Preserve package, launcher labels and website navigation.

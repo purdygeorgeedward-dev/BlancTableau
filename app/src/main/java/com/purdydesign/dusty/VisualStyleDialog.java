@@ -3,6 +3,9 @@ package com.purdydesign.dusty;
 import android.app.AlertDialog;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.graphics.Bitmap;
+import java.io.File;
+import java.io.IOException;
 import android.graphics.Typeface;
 import android.text.InputFilter;
 import android.view.View;
@@ -16,7 +19,13 @@ final class VisualStyleDialog {
  private Spinner family;
  private SeekBar size;
  private TextView sample, percent;
- private Button paletteButton, textButton, backgroundButton;
+ private Button paletteButton, textButton, backgroundButton, imageButton;
+ private final File savedImage;
+ private BackgroundImage.Draft newImage;
+ private Bitmap image;
+ private boolean cleared;
+ private AlertDialog styleDialog;
+ private boolean importing;
  private String text, background;
 
  VisualStyleDialog(MainActivity activity) {
@@ -24,6 +33,8 @@ final class VisualStyleDialog {
   prefix = activity.keyPrefix();
   text = VisualStyle.color(activity.prefs().getString(prefix + "visual.text", ""));
   background = VisualStyle.color(activity.prefs().getString(prefix + "visual.background", ""));
+  savedImage = BackgroundImage.current(activity,prefix);
+  image = BackgroundImage.decode(savedImage);
  }
 
  private int dp(int value) { return Math.round(value*activity.getResources().getDisplayMetrics().density); }
@@ -65,6 +76,9 @@ final class VisualStyleDialog {
   backgroundButton.setOnClickListener(v -> pickColor(false));
   row(box, "Text color", textButton);
   row(box, "Chat background", backgroundButton);
+  imageButton = new Button(activity);
+  imageButton.setOnClickListener(v -> pickImage());
+  row(box, "Background image", imageButton);
   Button advanced = new Button(activity);
   advanced.setText("Advanced");
   advanced.setOnClickListener(v -> activity.advancedTextSettings());
@@ -85,19 +99,33 @@ final class VisualStyleDialog {
   AlertDialog d = new AlertDialog.Builder(activity).setTitle("Visual Style").setView(scroll)
    .setNegativeButton("Cancel",null)
    .setNeutralButton("Reset",null)
-   .setPositiveButton("Apply",(dialog,which) -> {
-    activity.prefs().edit().putString(prefix + "visual.font", VisualStyle.fontValue(family.getSelectedItemPosition()))
-      .putString(prefix + "visual.size", String.valueOf(size.getProgress()+50))
-      .putString(prefix + "visual.text",text).putString(prefix + "visual.background",background).apply();
-    activity.applyTextZoom();
-    activity.filter();
-   }).create();
+   .setPositiveButton("Apply",null).create();
+  styleDialog = d;
+  d.setOnDismissListener(ignored -> discardDraft());
   refresh();
   d.show();
+  d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+   if (importing) return;
+   try {
+    if (newImage != null) BackgroundImage.commit(newImage,savedImage);
+    else if (cleared) BackgroundImage.clear(savedImage);
+   } catch (IOException e) {
+    Toast.makeText(activity,e.getMessage(),Toast.LENGTH_SHORT).show();
+    return;
+   }
+   activity.prefs().edit().putString(prefix + "visual.font", VisualStyle.fontValue(family.getSelectedItemPosition()))
+      .putString(prefix + "visual.size", String.valueOf(size.getProgress()+50))
+      .putString(prefix + "visual.text",text).putString(prefix + "visual.background",background).apply();
+   activity.applyTextZoom();
+   activity.reloadBackgroundImage();
+   activity.filter();
+   d.dismiss();
+  });
   d.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
    family.setSelection(0);
    size.setProgress(50);
    text = ""; background = "";
+   clearImage();
    refresh();
   });
  }
@@ -122,7 +150,10 @@ final class VisualStyleDialog {
   sample.setTypeface(font.isEmpty() ? Typeface.DEFAULT : Typeface.create(font,Typeface.NORMAL));
   sample.setTextSize(16f*zoom/100f);
   sample.setTextColor(text.isEmpty() ? (dark ? Color.WHITE : Color.BLACK) : Color.parseColor(text));
-  sample.setBackgroundColor(background.isEmpty() ? (dark ? 0xff202124 : Color.WHITE) : Color.parseColor(background));
+  if (image != null) sample.setBackground(BackgroundImage.preview(image));
+  else sample.setBackgroundColor(background.isEmpty() ? (dark ? 0xff202124 : Color.WHITE) : Color.parseColor(background));
+  imageButton.setText(importing ? "Loading…" : image != null ? "Image selected" : "None");
+  imageButton.setEnabled(!importing);
   percent.setText(zoom + "%");
   paletteButton.setText(VisualStyle.paletteName(text, background));
   textButton.setText(text.isEmpty() ? "Site default" : text);
@@ -132,6 +163,46 @@ final class VisualStyleDialog {
  private void assign(boolean foreground,String choice) {
   if (foreground) text = choice; else background = choice;
   refresh();
+ }
+ private void discardDraft() {
+  if (newImage != null) { newImage.discard(); newImage=null; }
+ }
+ private void clearImage() {
+  discardDraft(); image=null; cleared=true;
+ }
+ private void pickImage() {
+  new AlertDialog.Builder(activity).setTitle("Background image")
+   .setItems(new String[]{"Choose image…","None"},(d,i) -> {
+    if (i == 1) { clearImage(); refresh(); return; }
+    activity.chooseBackgroundImage(uri -> {
+     if (uri == null || !styleDialog.isShowing()) return;
+     importing=true;
+     styleDialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
+     styleDialog.getButton(AlertDialog.BUTTON_NEUTRAL).setEnabled(false);
+     refresh();
+     new Thread(() -> {
+      BackgroundImage.Draft loaded=null;
+      String error=null;
+      try { loaded=BackgroundImage.importRaster(activity.getApplicationContext(),uri); }
+      catch (IOException | RuntimeException e) { error=e.getMessage(); }
+      final BackgroundImage.Draft result=loaded;
+      final String problem=error;
+      activity.runOnUiThread(() -> {
+       importing=false;
+       if (!styleDialog.isShowing() || activity.isFinishing() || activity.isDestroyed()) {
+        if (result!=null) result.discard();
+        return;
+       }
+       if (result != null) {
+        discardDraft(); newImage=result; image=result.bitmap; cleared=false;
+       } else Toast.makeText(activity,problem==null ? "Could not load image" : problem,Toast.LENGTH_LONG).show();
+       styleDialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
+       styleDialog.getButton(AlertDialog.BUTTON_NEUTRAL).setEnabled(true);
+       refresh();
+      });
+     },"visual-background-import").start();
+    });
+   }).setNegativeButton("Cancel",null).show();
  }
  private void pickPalette() {
   new AlertDialog.Builder(activity).setTitle("Palette")
