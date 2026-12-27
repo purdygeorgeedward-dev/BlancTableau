@@ -35,3 +35,4 @@ Times are Mountain Time (America/Denver).
   exact hex and existing presets retained. No saved values changed on Cancel.
 - Add VisualStyle regression checks to manual build workflow.
 - No new graphics, no rename, no navigation changes.
+- Restore previously passing runner SDK setup and Start Page tests from first APK branch; retain manual-only build trigger.
