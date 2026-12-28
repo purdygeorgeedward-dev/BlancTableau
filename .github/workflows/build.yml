@@ -21,6 +21,8 @@ jobs:
           SDKM=$(find "$SDK/cmdline-tools" -path '*/bin/sdkmanager' | sort -V | tail -1)
           test -x "$SDKM"
           "$SDKM" 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Verify launcher branding
+        run: python3 tests/launcher_branding_test.py
       - name: Verify Start Page presets
         run: |
           mkdir -p out-tests

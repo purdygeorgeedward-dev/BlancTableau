@@ -2,20 +2,29 @@
 <uses-permission android:name="android.permission.INTERNET"/>
 <!-- No microphone or camera permission on purpose: the page can't use the mic. -->
 <!-- <application android:label="WebDuster" ...> (WebDuster name, Dec 9, 2026) -->
-<application android:label="Dusty" android:theme="@android:style/Theme.Material.NoActionBar" android:usesCleartextTraffic="false" android:allowBackup="false">
-<activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+<application android:label="Plain White Wrapper" android:icon="@mipmap/ic_wrapper" android:theme="@android:style/Theme.Material.NoActionBar" android:usesCleartextTraffic="false" android:allowBackup="false">
+<activity android:name=".MainActivity" android:label="PWW ChatGPT" android:icon="@mipmap/ic_chatgpt" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
 <!-- Long-press the app icon for "Settings" -->
 <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>
 </activity>
 <!-- One launcher icon per site (Dec 12, 2026). Each has its own task, so they
      sit side by side in Recents, and its own long-press "Settings". -->
-<activity android:name=".ClaudeDuetActivity" android:label="Dusty Duet" android:taskAffinity="com.purdydesign.dusty.duet" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+<activity android:name=".ClaudeDuetActivity" android:label="PWW Duet" android:icon="@mipmap/ic_claude" android:taskAffinity="com.purdydesign.dusty.duet" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
 <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts_duet"/>
 </activity>
-<activity android:name=".ClaudeActivity" android:label="Dusty Claude" android:taskAffinity="com.purdydesign.dusty.claude" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+<activity android:name=".ClaudeActivity" android:label="PWW Claude" android:icon="@mipmap/ic_claude" android:taskAffinity="com.purdydesign.dusty.claude" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
 <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts_claude"/>
 </activity>
-<activity android:name=".GeminiActivity" android:label="Dusty Gemini" android:taskAffinity="com.purdydesign.dusty.gemini" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+<activity android:name=".GeminiActivity" android:label="PWW Gemini" android:icon="@mipmap/ic_gemini" android:taskAffinity="com.purdydesign.dusty.gemini" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
 <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts_gemini"/>
+</activity>
+<activity android:name=".GrokActivity" android:label="PWW Grok" android:icon="@mipmap/ic_grok" android:taskAffinity="com.purdydesign.dusty.grok" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+<meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts_grok"/>
+</activity>
+<activity android:name=".PerplexityActivity" android:label="PWW Perplexity" android:icon="@mipmap/ic_perplexity" android:taskAffinity="com.purdydesign.dusty.perplexity" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+<meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts_perplexity"/>
+</activity>
+<activity android:name=".DeepSeekActivity" android:label="PWW DeepSeek" android:icon="@mipmap/ic_deepseek" android:taskAffinity="com.purdydesign.dusty.deepseek" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+<meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts_deepseek"/>
 </activity>
 </application></manifest>

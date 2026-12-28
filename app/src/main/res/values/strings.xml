@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="shortcut_settings">Settings</string>
-  <string name="shortcut_settings_long">Dusty settings</string>
-  <string name="shortcut_settings_long_duet">Dusty Duet settings</string>
-  <string name="shortcut_settings_long_claude">Dusty Claude settings</string>
-  <string name="shortcut_settings_long_gemini">Dusty Gemini settings</string>
+  <string name="shortcut_settings_long">PWW ChatGPT settings</string>
+  <string name="shortcut_settings_long_duet">PWW Duet settings</string>
+  <string name="shortcut_settings_long_claude">PWW Claude settings</string>
+  <string name="shortcut_settings_long_gemini">PWW Gemini settings</string>
+  <string name="shortcut_settings_long_grok">PWW Grok settings</string>
+  <string name="shortcut_settings_long_perplexity">PWW Perplexity settings</string>
+  <string name="shortcut_settings_long_deepseek">PWW DeepSeek settings</string>
 </resources>

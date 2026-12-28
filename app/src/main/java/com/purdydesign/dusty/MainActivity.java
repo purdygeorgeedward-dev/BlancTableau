@@ -26,7 +26,7 @@ public class MainActivity extends Activity {
     override these, so each launcher icon gets its own page, rules file and
     switches. The ChatGPT icon keeps its old settings keys (empty prefix). */
  String home() { return HOME; }
- String siteName() { return "Dusty"; }
+ String siteName() { return "PWW ChatGPT"; }
  String rulesAsset() { return "dusty-rules.css"; }
  String keyPrefix() { return ""; }
  /* Pages the rules apply to. */
@@ -95,7 +95,7 @@ public class MainActivity extends Activity {
   activeStartPage = savedStartPage();
   web.loadUrl(activeStartPage.isEmpty() ? home() : activeStartPage);
  }
- private void editStartPage() {
+ void editStartPage() {
   LinearLayout box = new LinearLayout(this);
   box.setOrientation(LinearLayout.VERTICAL);
   int margin = (int) (20 * getResources().getDisplayMetrics().density);

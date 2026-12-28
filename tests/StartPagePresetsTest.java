@@ -3,11 +3,12 @@ package com.purdydesign.dusty;
 final class StartPagePresetsTest {
  public static void main(String[] args) {
   java.util.Set<String> urls = new java.util.HashSet<>();
-  String[] keys = {"", "claude.", "gemini."};
+  String[] keys = {"", "claude.", "gemini.", "grok.", "perplexity.", "deepseek."};
   String[][] expected = {
    {"Codex", "Images", "GPT Store", "Library"},
    {"Claude Duet", "Projects", "Artifacts", "Claude Code"},
-   {"Skills", "Gemini Notebook (NotebookLM)", "Flow", "Google AI Studio"}
+   {"Skills", "Gemini Notebook (NotebookLM)", "Flow", "Google AI Studio"},
+   {"Grok"}, {"Perplexity"}, {"DeepSeek"}
   };
   for (int i = 0; i < keys.length; i++) {
    StartPagePresets.Page[] pages = StartPagePresets.forPrefix(keys[i]);

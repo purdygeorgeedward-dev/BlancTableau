@@ -12,6 +12,9 @@ final class StartPagePresets {
  static Page[] forPrefix(String prefix) {
   if ("claude.".equals(prefix)) return CLAUDE.clone();
   if ("gemini.".equals(prefix)) return GEMINI.clone();
+  if ("grok.".equals(prefix)) return new Page[] { new Page("Grok", "https://grok.com/") };
+  if ("perplexity.".equals(prefix)) return new Page[] { new Page("Perplexity", "https://www.perplexity.ai/") };
+  if ("deepseek.".equals(prefix)) return new Page[] { new Page("DeepSeek", "https://chat.deepseek.com/") };
   return OPENAI.clone();
  }
 

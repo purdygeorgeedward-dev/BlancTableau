@@ -5,7 +5,7 @@ package com.purdydesign.dusty;
    pages open in the phone's browser, so they don't sign the app in. */
 public class ClaudeActivity extends MainActivity {
  @Override String home() { return "https://claude.ai/"; }
- @Override String siteName() { return "Dusty Claude"; }
+ @Override String siteName() { return "PWW Claude"; }
  @Override String rulesAsset() { return "dusty-rules-claude.css"; }
  @Override String keyPrefix() { return "claude."; }
  @Override String[] ruledHosts() { return new String[] { "claude.ai" }; }

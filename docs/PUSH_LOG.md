@@ -44,3 +44,10 @@ Times are Mountain Time (America/Denver).
   owner-provided artwork; no graphics substituted.
 - Regressions cover CSS transparency, existing colors, and supported site scope.
 - Preserve package, launcher labels and website navigation.
+
+## Dec 28, 2026 — Plain White Wrapper branding
+- Owner request: "Can you put these graphics in the repo and the readme and then use these icons for the different versions for the LLMs direct links?"
+- Retain six supplied originals in docs/artwork; use the wide PNG and hand-drawn sheet in README. Crop, proportionally size and pad artwork for seven launcher entries (Claude and Duet share the Claude icon).
+- Add direct web entry points for Grok, Perplexity and DeepSeek, with independent start pages and Settings shortcuts. No provider-specific rules or sign-in bypasses for these new entry points.
+- Keep existing four activity classes, settings keys, start pages, package ID, and CSS unchanged; only update display labels, plus expose the existing Start Page editor to the new direct-site activities.
+- Source-level launcher/shortcut/resource/README checks and byte-for-byte checks of six originals passed locally; Android compilation and device QA remain for the next authorized build. No build started.

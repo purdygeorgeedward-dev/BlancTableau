@@ -6,7 +6,7 @@ package com.purdydesign.dusty;
    "Sign in" tap opens the phone's browser, which won't sign the app in. */
 public class GeminiActivity extends MainActivity {
  @Override String home() { return "https://gemini.google.com/app"; }
- @Override String siteName() { return "Dusty Gemini"; }
+ @Override String siteName() { return "PWW Gemini"; }
  @Override String rulesAsset() { return "dusty-rules-gemini.css"; }
  @Override String keyPrefix() { return "gemini."; }
  @Override String[] ruledHosts() { return new String[] { "gemini.google.com" }; }

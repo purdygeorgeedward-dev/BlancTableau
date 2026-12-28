@@ -4,5 +4,5 @@ package com.purdydesign.dusty;
    with the Dusty Claude icon, since both are claude.ai. */
 public class ClaudeDuetActivity extends ClaudeActivity {
  @Override String home() { return "https://claude.ai/messages"; }
- @Override String siteName() { return "Dusty Duet"; }
+ @Override String siteName() { return "PWW Duet"; }
 }

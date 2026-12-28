@@ -130,3 +130,16 @@ selected file is not edited. Existing site scope and navigation are unchanged.
 Device verification: pick image, preview, cancel, apply, reopening, reset,
 invalid/large images, portrait/landscape crop, real chat-surface transparency
 and readability on each service. The built-in paper raster is still pending.
+
+## Plain White Wrapper branding — Dec 28, 2026
+The app's public-facing name is Plain White Wrapper. The original package
+`com.purdydesign.dusty` is retained for installed-app upgrades and settings.
+Existing ChatGPT, Claude, Duet and Gemini activities retain their previous URLs
+and behavior. Grok, Perplexity and DeepSeek have independent direct-site
+activities, task affinities, long-press Settings and start page preferences.
+Their Settings opens Start Page only; provider-specific Visual Style and CSS
+rules have not been added. All seven launcher entries use the owner's hand-drawn
+icons, with adaptive and legacy resources. Claude and Duet share the supplied
+Claude mark. Six original artwork files in docs/artwork are byte-for-byte copies.
+Check on Android after the next authorized build: every launcher opens its
+intended URL; icon masking; app upgrade/prefs; long-press settings and sign-in.

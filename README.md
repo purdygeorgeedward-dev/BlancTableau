@@ -1,6 +1,30 @@
+<p align="center">
+  <img src="docs/artwork/logo-wide.png" alt="Plain White Wrapper" width="740">
+</p>
+
 # Plain White Wrapper
-Plain/customizable Android WebView client for ChatGPT, Claude Duet, Claude and Gemini (one icon
-each), with switches to cut out extra stuff.
+
+A plain, customizable Android WebView wrapper for your favorite AI services. One app, separate launcher icons and direct website entry points.
+
+## Pick your AI
+
+| | Launcher | Direct link |
+|---|---|---|
+| <img src="app/src/main/res/mipmap-xxxhdpi/ic_chatgpt.png" width="56" alt="ChatGPT"> | ChatGPT | [chatgpt.com](https://chatgpt.com/) |
+| <img src="app/src/main/res/mipmap-xxxhdpi/ic_claude.png" width="56" alt="Claude"> | Claude | [claude.ai](https://claude.ai/) |
+| <img src="app/src/main/res/mipmap-xxxhdpi/ic_claude.png" width="56" alt="Claude Duet"> | Claude Duet | [Claude Duet](https://claude.ai/messages) |
+| <img src="app/src/main/res/mipmap-xxxhdpi/ic_gemini.png" width="56" alt="Gemini"> | Gemini | [gemini.google.com](https://gemini.google.com/app) |
+| <img src="app/src/main/res/mipmap-xxxhdpi/ic_grok.png" width="56" alt="Grok"> | Grok | [grok.com](https://grok.com/) |
+| <img src="app/src/main/res/mipmap-xxxhdpi/ic_perplexity.png" width="56" alt="Perplexity"> | Perplexity | [perplexity.ai](https://www.perplexity.ai/) |
+| <img src="app/src/main/res/mipmap-xxxhdpi/ic_deepseek.png" width="56" alt="DeepSeek"> | DeepSeek | [chat.deepseek.com](https://chat.deepseek.com/) |
+
+ChatGPT, Claude, Claude Duet and Gemini have their existing customizable interface and Visual Style controls. Grok, Perplexity and DeepSeek are direct web entry points with an editable start page. Each service retains its own sign-in and access requirements.
+
+<p align="center">
+  <img src="docs/artwork/llm-sheet.png" width="650" alt="Hand-drawn AI shortcut icons">
+</p>
+
+The supplied original graphics are preserved in [docs/artwork](docs/artwork/). Launcher icons use crops of those graphics, not replacement artwork.
 
 What gets hidden or turned off: `app/src/main/assets/dusty-rules*.css`.
-See `docs/DEVELOPER_HANDOFF.md`.
+See [developer handoff](docs/DEVELOPER_HANDOFF.md).
