@@ -54,6 +54,10 @@ public class MainActivity extends Activity {
  static final Pattern HIDE_TEXT = Pattern.compile("/\\*\\s*@hide-button-text\\s+(.+?)\\s*\\*/");
 
  String rulesFile = "", engine = "";
+ String chatAuthGuard = "";
+ private boolean chatNavigationPending = true, chatStyleAllowed = false;
+ private long chatNavigationEpoch = 0;
+ private boolean isChatGPT() { return keyPrefix().isEmpty(); }
  List<Rule> rules = new ArrayList<>();
  List<String> alwaysOn = new ArrayList<>();
 
@@ -68,6 +72,7 @@ public class MainActivity extends Activity {
  void loadRules() {
   // rulesFile = asset("dusty-rules.css"); (one site only, Dec 12, 2026)
   rulesFile = asset(rulesAsset()); engine = asset("dusty-engine.js");
+  if (isChatGPT()) chatAuthGuard = asset("dusty-chat-auth-guard.js");
   rules.clear(); alwaysOn.clear();
   Matcher m = TOGGLE.matcher(rulesFile); int last = 0;
   while (m.find()) {
@@ -202,12 +207,14 @@ public class MainActivity extends Activity {
   showBackgroundForPage(web == null ? null : web.getUrl());
  }
  private void showBackgroundForPage(String url) {
-  boolean visible = backgroundBitmap != null && ruled(url);
+  boolean visible = backgroundBitmap != null && ruled(url) &&
+   (!isChatGPT() || (chatStyleAllowed && !chatNavigationPending && ChatAuthGuard.mayCustomize(url)));
   if (wallpaper != null) wallpaper.setVisibility(visible ? View.VISIBLE : View.GONE);
   if (web != null) web.setBackgroundColor(visible ? android.graphics.Color.TRANSPARENT : android.graphics.Color.WHITE);
  }
  void applyTextZoom() {
-  if (web != null) web.getSettings().setTextZoom(visualTextZoom());
+  if (web != null) web.getSettings().setTextZoom(isChatGPT() &&
+   (!chatStyleAllowed || chatNavigationPending || !ChatAuthGuard.mayCustomize(web.getUrl())) ? 100 : visualTextZoom());
  }
  EditText field(LinearLayout box, String label, String key, String hint, int inputType) {
   TextView t = new TextView(this); t.setText(label); t.setTextSize(18); box.addView(t);
@@ -246,8 +253,12 @@ public class MainActivity extends Activity {
 
  void filter() {
   if (web == null) return;
-  showBackgroundForPage(web.getUrl());
-  if (!ruled(web.getUrl())) return;
+  String url = web.getUrl();
+  if (isChatGPT() && (chatNavigationPending || !ChatAuthGuard.mayCustomize(url) || chatAuthGuard.isEmpty())) {
+   chatStyleAllowed = false; showBackgroundForPage(url); applyTextZoom(); return;
+  }
+  showBackgroundForPage(url);
+  if (!ruled(url)) return;
   StringBuilder css = new StringBuilder(); JSONArray flags = new JSONArray(); JSONArray texts = new JSONArray();
   for (String s : alwaysOn) css.append(s);
   for (Rule r : rules) if (isOn(r)) {
@@ -256,7 +267,28 @@ public class MainActivity extends Activity {
    for (String t : r.hideTexts) texts.put(t);
   }
   css.append(typographyCss());
-  web.evaluateJavascript("window.__dustyCss=" + JSONObject.quote(css.toString()) + ";window.__dustyFlags=" + flags + ";window.__dustyHideTexts=" + texts + ";" + engine, null);
+  String customization = "window.__dustyCss=" + JSONObject.quote(css.toString()) + ";window.__dustyFlags=" + flags + ";window.__dustyHideTexts=" + texts + ";" + engine;
+  if (!isChatGPT()) { web.evaluateJavascript(customization, null); return; }
+  // Evaluate the guard and customization atomically in the same document.
+  // A stale callback or auth page never receives the customization script.
+  String guarded = "(function(){if(!(" + chatAuthGuard + ")(" + JSONObject.quote(url)
+   + "))return false;\n" + customization + "\nreturn true;})()";
+  final long epoch = chatNavigationEpoch;
+  web.evaluateJavascript(guarded, result -> {
+   if (web == null || epoch != chatNavigationEpoch || chatNavigationPending || !url.equals(web.getUrl())) return;
+   chatStyleAllowed = "true".equals(result);
+   showBackgroundForPage(url);
+   applyTextZoom();
+  });
+ }
+ // ChatGPT may hydrate its composer after WebView's commit/finish callbacks.
+ // A bounded retry still runs the same native + document guard, never a login request.
+ private void retryChatStyle(String url) {
+  if (!isChatGPT() || !ChatAuthGuard.mayCustomize(url)) return;
+  final long epoch = chatNavigationEpoch;
+  for (long delay : new long[]{350, 1200}) web.postDelayed(() -> {
+   if (epoch == chatNavigationEpoch && !chatNavigationPending && !chatStyleAllowed && url.equals(web.getUrl())) filter();
+  }, delay);
  }
  // WebDuster filter(), Dec 9, 2026:
  // void filter() {
@@ -296,11 +328,24 @@ public class MainActivity extends Activity {
   CookieManager.getInstance().setAcceptCookie(true);CookieManager.getInstance().setAcceptThirdPartyCookies(web,true);
   web.setWebViewClient(new WebViewClient(){
    @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){if(!r.isForMainFrame())return false;Uri u=r.getUrl();if(trusted(u) || StartPage.sameOrigin(activeStartPage, u.toString()))return false;if("https".equals(u.getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception e){Toast.makeText(getApplicationContext(),"No browser available",0).show();}return true;}
-   // Rules go in as early as possible, then again when the page is drawn and when it finishes,
-   // so effects are off before they show. The page script re-adds them if the page removes them.
-   @Override public void onPageStarted(WebView v,String url,android.graphics.Bitmap icon){showBackgroundForPage(url);filter();}
-   @Override public void onPageCommitVisible(WebView v,String url){filter();}
-   @Override public void onPageFinished(WebView v,String url){filter();CookieManager.getInstance().flush();}
+   // For ChatGPT, wait until the committed document is available. During sign-in
+   // redirects a WebView's getUrl() can still describe the previous page.
+   @Override public void onPageStarted(WebView v,String url,android.graphics.Bitmap icon){
+    if (isChatGPT()) { chatNavigationEpoch++; chatNavigationPending = true; chatStyleAllowed = false; applyTextZoom(); showBackgroundForPage(url); }
+    else { showBackgroundForPage(url);filter(); }
+   }
+   @Override public void onPageCommitVisible(WebView v,String url){
+    if (isChatGPT()) { if (v != web || url == null || !url.equals(v.getUrl())) return; chatNavigationPending = false; }
+    filter();
+   }
+   @Override public void onPageFinished(WebView v,String url){
+    if (!isChatGPT() || (v == web && url != null && url.equals(v.getUrl()))) {
+     if (isChatGPT()) chatNavigationPending = false;
+     filter();
+     retryChatStyle(url);
+    }
+    CookieManager.getInstance().flush();
+   }
   });
   web.setWebChromeClient(new WebChromeClient(){@Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> cb,FileChooserParams p){if(upload!=null)upload.onReceiveValue(null);upload=cb;try{startActivityForResult(p.createIntent(),7);return true;}catch(Exception e){upload.onReceiveValue(null);upload=null;return false;}}});
   web.setDownloadListener((url,ua,cd,mime,len)->{Uri u=Uri.parse(url);if(!"https".equals(u.getScheme())){Toast.makeText(this,"This download type is not supported",0).show();return;}try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception e){Toast.makeText(this,"No browser available",0).show();}});

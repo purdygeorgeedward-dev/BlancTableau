@@ -146,3 +146,17 @@ intended URL; icon masking; app upgrade/prefs; long-press settings and sign-in.
 
 ### Distinct Claude Duet icon
 After build 8, George supplied the orange Duet artwork and approved its use. Duet now uses its own adaptive and legacy icon, and the README displays the same icon. The six previously supplied originals are preserved alongside the new seventh original. All other launcher activities retain their prior icons and URLs.
+
+### ChatGPT sign-in presentation guard
+ChatGPT's native and injected customization waits for committed pages and
+rejects known auth URLs, cross-origin/stale callbacks, visible sign-in fields
+and sign-in controls; at the shared home route, it requires a chat surface.
+The content guard also rechecks the live document before applying any engine
+or CSS. Text zoom and wallpaper are left at their normal default on protected
+pages. Two bounded retries can handle delayed chat hydration. Existing cookie
+handling, external-browser policy, sign-in host allowlist and other site
+rules are unchanged. The intermittent client_id_not_found_in_session report
+has not established a cause. Verify fresh email sign-in, sign-out/relogin,
+back/redirect behavior, signed-in root and custom start pages, settings
+persistence, wallpaper and text styling, and other providers. Google may
+reject embedded WebViews; do not bypass provider restrictions.

@@ -55,3 +55,8 @@ Times are Mountain Time (America/Denver).
 ## Dec 28, 2026 — distinct Claude Duet icon
 - Owner approved replacing only the Duet launcher icon with their new orange drawing and updating the README.
 - Original artwork preserved byte-for-byte at docs/artwork/claude-duet.png; adaptive and legacy icons derived by proportional resizing and padding. Other six launcher icons and all destinations unchanged. No new build or release started.
+
+## Dec 28, 2026 — isolate ChatGPT sign-in from wrapper presentation
+- Owner reported intermittent client_id_not_found_in_session after both authentication methods and approved a narrow investigation/change.
+- Skip ChatGPT customization and native background/text zoom during known auth URLs and uncommitted navigations. Recheck the current document URL and visible sign-in controls before applying any CSS/engine; use bounded retries for delayed chat UI. No credentials, tokens, or authorization parameters are recorded. Preserve existing cookies, trusted host allowlist, browser redirects and all other providers.
+- Original auth error is a hypothesis (not a confirmed root cause). 38 native URL checks, 17 document-gate checks, 15 preset checks, 840 Visual Style assertions, and launcher checks passed locally. Android/device sign-in still requires verification; no build started.
