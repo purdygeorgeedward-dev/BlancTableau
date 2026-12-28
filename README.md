@@ -1,4 +1,4 @@
-# BlancTableau
+# Plain White Wrapper
 Plain/customizable Android WebView client for ChatGPT, Claude Duet, Claude and Gemini (one icon
 each), with switches to cut out extra stuff.
 
