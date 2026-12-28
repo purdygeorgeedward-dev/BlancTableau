@@ -64,22 +64,18 @@ for icon in {v[0] for v in expected.values()} | {'wrapper'}:
     assert adaptive.find('foreground').get(ns+'drawable') == f'@drawable/ic_{icon}_foreground'
 
 readme=(root/'README.md').read_text()
-# README uses the owner's verified public server, while exact local originals
-# remain available for packaging and regression checks.
-from urllib.parse import urlparse
-hosted_images = re.findall(r'<img src="([^"]+)"', readme)
-assert len(set(hosted_images)) == 9
+# Use GitHub-native relative image links; preserve direct server fallback links.
+readme_images = re.findall(r'<img src="([^"]+)"', readme)
+assert len(set(readme_images)) == 9
 expected_readme_images = {'logo-wide.png', 'llm-sheet.png'} | {
     f'ic_{icon}.png' for icon, _ in expected.values()
 }
-for url in hosted_images:
-    asset = urlparse(url)
-    assert asset.scheme == 'https' and asset.netloc == 'purdy.design'
-    assert asset.path.startswith('/wrapper/') and not asset.query and not asset.fragment
-    name = Path(asset.path).name
-    local = root/'docs/artwork'/name if name in ('logo-wide.png', 'llm-sheet.png') else res/'mipmap-xxxhdpi'/name
-    assert local.is_file(), url
-assert {Path(urlparse(url).path).name for url in hosted_images} == expected_readme_images
+for asset in readme_images:
+    assert not asset.startswith(('http:', 'https:', '/'))
+    local = root/asset
+    assert local.is_file(), asset
+    assert f'(https://purdy.design/wrapper/{local.name})' in readme
+assert {Path(asset).name for asset in readme_images} == expected_readme_images
 for _,url in expected.values():
     assert f'({url})' in readme, url
 assert len(list((root/'docs/artwork').glob('*'))) == 7
