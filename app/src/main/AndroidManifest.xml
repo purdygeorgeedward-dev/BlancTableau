@@ -9,7 +9,7 @@
 </activity>
 <!-- One launcher icon per site (Dec 12, 2026). Each has its own task, so they
      sit side by side in Recents, and its own long-press "Settings". -->
-<activity android:name=".ClaudeDuetActivity" android:label="PWW Duet" android:icon="@mipmap/ic_claude" android:taskAffinity="com.purdydesign.dusty.duet" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+<activity android:name=".ClaudeDuetActivity" android:label="PWW Duet" android:icon="@mipmap/ic_duet" android:taskAffinity="com.purdydesign.dusty.duet" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
 <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts_duet"/>
 </activity>
 <activity android:name=".ClaudeActivity" android:label="PWW Claude" android:icon="@mipmap/ic_claude" android:taskAffinity="com.purdydesign.dusty.claude" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>

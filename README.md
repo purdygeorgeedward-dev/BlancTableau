@@ -12,7 +12,7 @@ A plain, customizable Android WebView wrapper for your favorite AI services. One
 |---|---|---|
 | <img src="app/src/main/res/mipmap-xxxhdpi/ic_chatgpt.png" width="56" alt="ChatGPT"> | ChatGPT | [chatgpt.com](https://chatgpt.com/) |
 | <img src="app/src/main/res/mipmap-xxxhdpi/ic_claude.png" width="56" alt="Claude"> | Claude | [claude.ai](https://claude.ai/) |
-| <img src="app/src/main/res/mipmap-xxxhdpi/ic_claude.png" width="56" alt="Claude Duet"> | Claude Duet | [Claude Duet](https://claude.ai/messages) |
+| <img src="app/src/main/res/mipmap-xxxhdpi/ic_duet.png" width="56" alt="Claude Duet"> | Claude Duet | [Claude Duet](https://claude.ai/messages) |
 | <img src="app/src/main/res/mipmap-xxxhdpi/ic_gemini.png" width="56" alt="Gemini"> | Gemini | [gemini.google.com](https://gemini.google.com/app) |
 | <img src="app/src/main/res/mipmap-xxxhdpi/ic_grok.png" width="56" alt="Grok"> | Grok | [grok.com](https://grok.com/) |
 | <img src="app/src/main/res/mipmap-xxxhdpi/ic_perplexity.png" width="56" alt="Perplexity"> | Perplexity | [perplexity.ai](https://www.perplexity.ai/) |

@@ -51,3 +51,7 @@ Times are Mountain Time (America/Denver).
 - Add direct web entry points for Grok, Perplexity and DeepSeek, with independent start pages and Settings shortcuts. No provider-specific rules or sign-in bypasses for these new entry points.
 - Keep existing four activity classes, settings keys, start pages, package ID, and CSS unchanged; only update display labels, plus expose the existing Start Page editor to the new direct-site activities.
 - Source-level launcher/shortcut/resource/README checks and byte-for-byte checks of six originals passed locally; Android compilation and device QA remain for the next authorized build. No build started.
+
+## Dec 28, 2026 — distinct Claude Duet icon
+- Owner approved replacing only the Duet launcher icon with their new orange drawing and updating the README.
+- Original artwork preserved byte-for-byte at docs/artwork/claude-duet.png; adaptive and legacy icons derived by proportional resizing and padding. Other six launcher icons and all destinations unchanged. No new build or release started.

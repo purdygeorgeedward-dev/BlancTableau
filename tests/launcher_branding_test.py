@@ -13,7 +13,7 @@ assert a.get(ns+'label') == 'Plain White Wrapper'
 expected = {
     'MainActivity': ('chatgpt', 'https://chatgpt.com/'),
     'ClaudeActivity': ('claude', 'https://claude.ai/'),
-    'ClaudeDuetActivity': ('claude', 'https://claude.ai/messages'),
+    'ClaudeDuetActivity': ('duet', 'https://claude.ai/messages'),
     'GeminiActivity': ('gemini', 'https://gemini.google.com/app'),
     'GrokActivity': ('grok', 'https://grok.com/'),
     'PerplexityActivity': ('perplexity', 'https://www.perplexity.ai/'),
@@ -68,7 +68,7 @@ for asset in re.findall(r'<img src="([^"]+)"',readme):
     assert (root/asset).is_file(), asset
 for _,url in expected.values():
     assert f'({url})' in readme, url
-assert len(list((root/'docs/artwork').glob('*'))) == 6
+assert len(list((root/'docs/artwork').glob('*'))) == 7
 assert {e.get(ns+'name') for e in manifest.findall('uses-permission')} == {'android.permission.INTERNET'}
 assert 'applicationId \'com.purdydesign.dusty\'' in (root/'app/build.gradle').read_text()
-print('PASS: seven direct launcher mappings, seven unique settings/task links, seven icon resource pairs, README assets, permissions and app identity.')
+print('PASS: seven direct launcher mappings, seven unique settings/task links, eight icon resource pairs, README assets, permissions and app identity.')

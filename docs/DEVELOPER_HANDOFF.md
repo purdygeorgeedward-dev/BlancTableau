@@ -143,3 +143,6 @@ icons, with adaptive and legacy resources. Claude and Duet share the supplied
 Claude mark. Six original artwork files in docs/artwork are byte-for-byte copies.
 Check on Android after the next authorized build: every launcher opens its
 intended URL; icon masking; app upgrade/prefs; long-press settings and sign-in.
+
+### Distinct Claude Duet icon
+After build 8, George supplied the orange Duet artwork and approved its use. Duet now uses its own adaptive and legacy icon, and the README displays the same icon. The six previously supplied originals are preserved alongside the new seventh original. All other launcher activities retain their prior icons and URLs.
