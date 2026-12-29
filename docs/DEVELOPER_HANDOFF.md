@@ -1,5 +1,17 @@
 # Dusty - Developer Handoff
 
+## Dec 29, 2026 update — Plain White Wrapper login modes
+
+Long-press any PWW launcher icon, choose **Settings → Browsing Mode**. Each launcher remembers its own choice.
+
+- **Customizable WebView** (existing default): retains current visual styles, start page, browser storage and login session unchanged.
+- **Browser-backed sign-in**: opens the complete site in a compatible installed browser's Custom Tab, so the same browser handles both login and chat. PWW does not customize or inject scripts into the tab, obtain its cookies, capture credentials, copy authorization callbacks or bypass provider restrictions. Browser sessions and WebView sessions remain separate.
+
+Save a mode and reopen the launcher icon to switch. If a selected browser-backed tab is closed, Open site and Settings are available. Custom Tabs rely on the installed browser and each provider's supported authentication methods.
+
+Implementation: `BrowserMode.java` pure launch/prefs policy, `MainActivity` launches browser-backed mode only on deliberate launcher navigation, with a small return screen and Settings. `DirectSiteActivity` now exposes Browsing Mode alongside Start Page; `ChatAuthGuard`, original styles and WebView cookie store remain intact. AndroidX Custom Tabs SDK 1.8.0, query only generic HTTPS handlers and Custom Tabs providers. Test both options for each launcher with account signup methods supported by providers; confirm relaunch and rotation, no looping opens, no cookies lost, no native app unexpected dispatch, and no CSS applied in Custom Tabs. Verify signing remains permanent before delivery. Source checks passed; Android build and physical-device authentication are separate steps.
+
+
 Last updated: Dec 12, 2026, 5:05 AM Mountain Time.
 
 ## What Dusty is

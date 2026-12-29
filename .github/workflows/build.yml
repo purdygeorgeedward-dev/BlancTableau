@@ -34,6 +34,10 @@ jobs:
           javac -d out-tests app/src/main/java/com/purdydesign/dusty/ChatAuthGuard.java tests/ChatAuthGuardTest.java
           java -cp out-tests com.purdydesign.dusty.ChatAuthGuardTest
           node tests/chat_auth_document_test.js
+      - name: Browser-backed mode checks
+        run: |
+          javac -d out-tests app/src/main/java/com/purdydesign/dusty/StartPage.java app/src/main/java/com/purdydesign/dusty/BrowserMode.java tests/BrowserModeTest.java
+          java -cp out-tests com.purdydesign.dusty.BrowserModeTest
       - name: Visual Style regression checks
         run: |
           javac -d out-tests app/src/main/java/com/purdydesign/dusty/VisualStyle.java tests/VisualStyleTest.java
