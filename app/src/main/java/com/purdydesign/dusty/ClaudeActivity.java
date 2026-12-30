@@ -8,6 +8,7 @@ public class ClaudeActivity extends MainActivity {
  @Override String siteName() { return "PWW Claude"; }
  @Override String rulesAsset() { return "dusty-rules-claude.css"; }
  @Override String keyPrefix() { return "claude."; }
+ @Override String apiProviderId() { return "claude"; }
  @Override String[] ruledHosts() { return new String[] { "claude.ai" }; }
  @Override String[] signInHosts() { return new String[0]; }
 }

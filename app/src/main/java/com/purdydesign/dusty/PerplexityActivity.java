@@ -5,5 +5,6 @@ public class PerplexityActivity extends DirectSiteActivity {
  @Override String home() { return "https://www.perplexity.ai/"; }
  @Override String siteName() { return "PWW Perplexity"; }
  @Override String keyPrefix() { return "perplexity."; }
+ @Override String apiProviderId() { return "perplexity"; }
  @Override String[] ruledHosts() { return new String[] { "perplexity.ai" }; }
 }

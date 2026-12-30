@@ -57,8 +57,11 @@ jobs:
         run: |
           curl --fail --silent --show-error --location https://repo.maven.apache.org/maven2/org/json/json/20250517/json-20250517.jar -o "$RUNNER_TEMP/json.jar"
           printf '%s  %s\n' '3ea61b2a06e31edf1c91134fe9106b0ebb16628be169f3db75bc7a2b06b45796' "$RUNNER_TEMP/json.jar" | sha256sum -c -
-          javac -cp "$RUNNER_TEMP/json.jar" -d out-tests app/src/main/java/com/purdydesign/dusty/{ApiProvider,ApiHttp,ApiProviders,OpenAiProvider}.java tests/OpenAiProviderTest.java
-          java -cp "out-tests:$RUNNER_TEMP/json.jar" com.purdydesign.dusty.OpenAiProviderTest
+          javac -cp "$RUNNER_TEMP/json.jar" -d out-tests app/src/main/java/com/purdydesign/dusty/{ApiProvider,ApiHttp,ApiProviders,OpenAiProvider,GeminiApiProvider,ClaudeApiProvider,GrokApiProvider,PerplexityApiProvider}.java tests/{OpenAiProvider,GeminiApiProvider,ClaudeApiProvider,GrokApiProvider,PerplexityApiProvider}Test.java
+          for adapter in OpenAiProvider GeminiApiProvider ClaudeApiProvider GrokApiProvider PerplexityApiProvider; do
+            java -cp "out-tests:$RUNNER_TEMP/json.jar" "com.purdydesign.dusty.${adapter}Test"
+          done
+          python3 tests/universal_api_entrypoints_test.py
       - name: Load the fixed signing key, if set
         env:
           KEYSTORE_BASE64: ${{ secrets.PWW_KEYSTORE_BASE64 }}

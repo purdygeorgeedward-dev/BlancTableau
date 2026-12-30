@@ -32,6 +32,7 @@ public class MainActivity extends Activity {
  String siteName() { return "PWW ChatGPT"; }
  String rulesAsset() { return "dusty-rules.css"; }
  String keyPrefix() { return ""; }
+ String apiProviderId() { return isChatGPT() ? "openai" : null; }
  /* Pages the rules apply to. */
  String[] ruledHosts() { return new String[] { "chatgpt.com" }; }
  /* Extra pages that stay inside the app (sign-in), without rules. */
@@ -239,7 +240,8 @@ public class MainActivity extends Activity {
   browserMode.setText("Browsing Mode");
   startPageRow.addView(browserMode, new LinearLayout.LayoutParams(0, -2, 1));
   Button apiMode = new Button(this);
-  boolean hasApi = isChatGPT();
+  String providerId=apiProviderId();
+  boolean hasApi = ApiProviders.find(providerId)!=null;
   apiMode.setText("API Chat");
   if(hasApi) startPageRow.addView(apiMode,new LinearLayout.LayoutParams(0,-2,1));
   AlertDialog settingsDialog = new AlertDialog.Builder(this).setTitle(siteName() + " settings")
@@ -255,7 +257,7 @@ public class MainActivity extends Activity {
    .setNeutralButton("Visual Style", (d, w) -> new VisualStyleDialog(this).show()).show();
   startPage.setOnClickListener(v -> { settingsDialog.dismiss(); editStartPage(); });
   browserMode.setOnClickListener(v -> { settingsDialog.dismiss(); editBrowserMode(); });
-  if(hasApi) apiMode.setOnClickListener(v -> { settingsDialog.dismiss(); ApiChatActivity.open(this,"openai"); });
+  if(hasApi) apiMode.setOnClickListener(v -> { settingsDialog.dismiss(); ApiChatActivity.open(this,providerId); });
  }
 
  // ---- Text settings (line spacing, size, letter spacing, your own CSS) ----

@@ -4,7 +4,7 @@
 
 # Plain White Wrapper
 
-A plain, customizable Android WebView wrapper for your favorite AI services. One app, separate launcher icons and direct website entry points.
+A plain, customizable Android wrapper and optional direct API client for your favorite AI services. One app, separate launcher icons and direct website entry points.
 
 ## Browsing Mode
 
@@ -15,11 +15,19 @@ Long-press any PWW launcher icon, choose **Settings → Browsing Mode**. Each la
 
 Save a mode and reopen the launcher icon to switch. If a selected browser-backed tab is closed, Open site and Settings are available. Custom Tabs rely on the installed browser and each provider's supported authentication methods.
 
-## ChatGPT API Chat (optional)
+## API Chat (optional)
 
-Long-press **PWW ChatGPT → Settings → API Chat**. This independent native chat uses your own [OpenAI API key](https://platform.openai.com/api-keys), not your ChatGPT subscription. Select an available model, attach documents or images, and choose web search, hosted code execution or image generation from Options. Audio transcription and offline device read-aloud are also available. The low-cost default is GPT-6 Luna. Charges are paid directly to OpenAI; [API pricing](https://platform.openai.com/pricing/) varies by model and tool.
+Long-press **PWW ChatGPT, Claude, Gemini, Grok or Perplexity → Settings → API Chat**. Each connects directly using your own API key, independent from the provider's website and subscription. The Android-native client supports streaming responses, model selection, local chat history, selected-file input, and provider-specific optional tools. Each key is encrypted separately on your device. Choose Web mode at any time to return to the existing website session.
 
-Web mode and web history stay separate. API history is stored locally as one text conversation that can be exported; links and generated files can be opened/saved during the current API session. See the [native API implementation notes](docs/NATIVE_API_MODE.md).
+| API | Available capabilities (model/account dependent) |
+|---|---|
+| [ChatGPT](docs/NATIVE_API_MODE.md) | Web search, citations, hosted code, image generation, attachments, transcription; offline read-aloud |
+| [Claude](docs/CLAUDE_API_MODE.md) | Web search, URL reading, citations, code execution, documents and images |
+| [Gemini](docs/GEMINI_API.md) | Public URL context, code, multimodal files, image generation, AI narration and transcription; professional use only, 18+ |
+| [Grok](docs/GROK_API_MODE.md) | Web and X search, citations, code, image generation, files, AI narration and transcription |
+| [Perplexity](docs/PERPLEXITY_API.md) | Web search, URL reading, citations, cloud code, files and model choice across providers |
+
+The API mode uses your provider's billing account; tools are off by default, and calls are made only when requested. Gemini's Google Search and Maps tools are not enabled in the native client. Claude Duet remains a separate web launcher. See [API architecture and usage notes](docs/UNIVERSAL_API_MODE.md).
 
 ## DeepSeek API Chat (optional)
 

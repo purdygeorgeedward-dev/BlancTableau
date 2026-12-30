@@ -9,6 +9,7 @@ public class GeminiActivity extends MainActivity {
  @Override String siteName() { return "PWW Gemini"; }
  @Override String rulesAsset() { return "dusty-rules-gemini.css"; }
  @Override String keyPrefix() { return "gemini."; }
+ @Override String apiProviderId() { return "gemini"; }
  @Override String[] ruledHosts() { return new String[] { "gemini.google.com" }; }
  @Override String[] signInHosts() { return new String[0]; }
 }
