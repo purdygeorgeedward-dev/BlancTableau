@@ -181,3 +181,10 @@ has not established a cause. Verify fresh email sign-in, sign-out/relogin,
 back/redirect behavior, signed-in root and custom start pages, settings
 persistence, wallpaper and text styling, and other providers. Google may
 reject embedded WebViews; do not bypass provider restrictions.
+
+
+## Dec 30, 2026 — light appearance by default
+- Owner reported black Gemini view and asked for white defaults on all launchers.
+- Cumulative baseline: build 10, Claude keyboard/Grok/sign-in branch commit 3d3805e. Application-level light theme inherited by all seven activities; white startup background and Android Force Dark disabled on API 29+. WebView automatic algorithmic darkening disabled on API 33+. Custom Tabs request light browser UI.
+- Provider-specific theme choices, custom visual colors and wallpaper, sign-in hosts/cookies, keyboard insets, launcher identity and signing are unchanged. Browser-backed pages can still honor the provider/account's own dark-mode choice; no page injection into Custom Tabs.
+- Source regression checks cover the theme inheritance and light defaults. Test Gemini and all other launchers with Android dark mode on/off, with both browsing modes, then check settings, keyboard, rotation, sign-in, saved custom palettes and any genuine blank page separately. Do not conflate dark appearance with failed page loading.

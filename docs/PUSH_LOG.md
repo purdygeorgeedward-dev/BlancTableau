@@ -84,3 +84,10 @@ Times are Mountain Time (America/Denver).
 ## Dec 30, 2026, 5:30 AM MST - one-command signing key setup
 - Owner: "Set it up." Added tools/set-signing-key.sh. Run in Termux on the phone; it makes the key there and saves the three repository secrets. No key or password is committed or printed.
 - Tested here with a stand-in for the GitHub tool: makes a key that opens, reuses it on a rerun, and leaves a saved key alone. Not run on the phone. No build started.
+
+
+## Dec 30, 2026 — light appearance by default
+- Owner reported black Gemini view and asked for white defaults on all launchers.
+- Cumulative baseline: build 10, Claude keyboard/Grok/sign-in branch commit 3d3805e. Application-level light theme inherited by all seven activities; white startup background and Android Force Dark disabled on API 29+. WebView automatic algorithmic darkening disabled on API 33+. Custom Tabs request light browser UI.
+- Provider-specific theme choices, custom visual colors and wallpaper, sign-in hosts/cookies, keyboard insets, launcher identity and signing are unchanged. Browser-backed pages can still honor the provider/account's own dark-mode choice; no page injection into Custom Tabs.
+- Source regression checks cover the theme inheritance and light defaults. Test Gemini and all other launchers with Android dark mode on/off, with both browsing modes, then check settings, keyboard, rotation, sign-in, saved custom palettes and any genuine blank page separately. Do not conflate dark appearance with failed page loading.

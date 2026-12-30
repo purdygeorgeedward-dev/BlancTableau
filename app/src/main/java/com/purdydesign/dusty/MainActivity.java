@@ -121,7 +121,8 @@ public class MainActivity extends Activity {
    return;
   }
   try {
-   CustomTabsIntent tab = new CustomTabsIntent.Builder().setShowTitle(false).build();
+   CustomTabsIntent tab = new CustomTabsIntent.Builder().setShowTitle(false)
+     .setColorScheme(CustomTabsIntent.COLOR_SCHEME_LIGHT).build();
    tab.intent.setPackage(provider);
    tab.launchUrl(this, Uri.parse(url));
   } catch (ActivityNotFoundException | SecurityException e) {
@@ -438,6 +439,9 @@ public class MainActivity extends Activity {
   root.addView(content,new LinearLayout.LayoutParams(-1,0,1));setContentView(root);
   reloadBackgroundImage();
   WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+  // The shared light Activity theme gives every WebView a light color-scheme preference.
+  // Disable optional automatic darkening; do not override a provider's explicit theme or saved CSS.
+  if (Build.VERSION.SDK_INT >= 33) s.setAlgorithmicDarkeningAllowed(false);
   s.setMediaPlaybackRequiresUserGesture(true);
   applyTextZoom();
   CookieManager.getInstance().setAcceptCookie(true);CookieManager.getInstance().setAcceptThirdPartyCookies(web,true);

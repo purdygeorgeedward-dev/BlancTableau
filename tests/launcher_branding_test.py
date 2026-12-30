@@ -10,6 +10,16 @@ ns = '{http://schemas.android.com/apk/res/android}'
 manifest = ET.parse(app / 'AndroidManifest.xml').getroot()
 a = manifest.find('application')
 assert a.get(ns+'label') == 'Plain White Wrapper'
+assert a.get(ns+'theme') == '@style/PwwLightTheme'
+for qualifier in ('values', 'values-v29'):
+    style = ET.parse(res/qualifier/'styles.xml').getroot().find("style[@name='PwwLightTheme']")
+    assert style.get('parent') == 'android:style/Theme.Material.Light.NoActionBar'
+    assert style.find("item[@name='android:windowBackground']").text == '@android:color/white'
+    if qualifier == 'values-v29':
+        assert style.find("item[@name='android:forceDarkAllowed']").text == 'false'
+main = (java/'MainActivity.java').read_text()
+assert 'if (Build.VERSION.SDK_INT >= 33) s.setAlgorithmicDarkeningAllowed(false);' in main
+assert '.setColorScheme(CustomTabsIntent.COLOR_SCHEME_LIGHT).build()' in main
 expected = {
     'MainActivity': ('chatgpt', 'https://chatgpt.com/'),
     'ClaudeActivity': ('claude', 'https://claude.ai/'),
@@ -22,6 +32,7 @@ expected = {
 assert len(a.findall('activity')) == len(expected)
 ids, tasks = set(), set()
 for activity in a.findall('activity'):
+    assert activity.get(ns+'theme') is None  # every launcher inherits the shared light theme
     name = activity.get(ns+'name').lstrip('.')
     icon, url = expected[name]
     assert activity.get(ns+'icon') == '@mipmap/ic_'+icon
@@ -81,4 +92,4 @@ for _,url in expected.values():
 assert len(list((root/'docs/artwork').glob('*'))) == 7
 assert {e.get(ns+'name') for e in manifest.findall('uses-permission')} == {'android.permission.INTERNET'}
 assert 'applicationId \'com.purdydesign.dusty\'' in (root/'app/build.gradle').read_text()
-print('PASS: seven direct launcher mappings, seven unique settings/task links, eight icon resource pairs, README assets, permissions and app identity.')
+print('PASS: seven direct launcher mappings, seven unique settings/task links, eight icon resource pairs, README assets, permissions, app identity and shared light defaults.')
