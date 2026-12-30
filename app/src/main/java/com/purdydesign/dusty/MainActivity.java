@@ -303,7 +303,23 @@ public class MainActivity extends Activity {
   // clean=getPreferences(0).getBoolean("clean",true);
   loadRules();
   LinearLayout root=new LinearLayout(this);root.setOrientation(1);
-  root.setOnApplyWindowInsetsListener((v,i)->{if(android.os.Build.VERSION.SDK_INT>=30){android.graphics.Insets b=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.ime());v.setPadding(b.left,b.top,b.right,b.bottom);}else{v.setPadding(0,i.getSystemWindowInsetTop(),0,i.getSystemWindowInsetBottom());}return i;});
+  // Passed the handled insets on to the WebView, so the keyboard was counted twice (Dec 30, 2026):
+  // root.setOnApplyWindowInsetsListener((v,i)->{if(android.os.Build.VERSION.SDK_INT>=30){android.graphics.Insets b=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.ime());v.setPadding(b.left,b.top,b.right,b.bottom);}else{v.setPadding(0,i.getSystemWindowInsetTop(),0,i.getSystemWindowInsetBottom());}return i;});
+  // The padding below makes room for the system bars and keyboard. The WebView
+  // (WebView 139 and newer shrinks the page for any keyboard inset it receives)
+  // gets those insets as zero. Zeroed, not consumed, so it still hears changes.
+  root.setOnApplyWindowInsetsListener((v,i)->{
+   if(android.os.Build.VERSION.SDK_INT>=30){
+    android.graphics.Insets b=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.ime());
+    v.setPadding(b.left,b.top,b.right,b.bottom);
+    return new WindowInsets.Builder(i)
+     .setInsets(WindowInsets.Type.systemBars(),android.graphics.Insets.NONE)
+     .setInsets(WindowInsets.Type.ime(),android.graphics.Insets.NONE)
+     .build();
+   }
+   v.setPadding(0,i.getSystemWindowInsetTop(),0,i.getSystemWindowInsetBottom());
+   return i.replaceSystemWindowInsets(i.getSystemWindowInsetLeft(),0,i.getSystemWindowInsetRight(),0);
+  });
   // WebDuster button bar (Home, Reload, Clean, Settings), Dec 9, 2026. Removed to keep Dusty plain;
   // Settings is now on the app icon's long-press menu.
   // LinearLayout bar=new LinearLayout(this);

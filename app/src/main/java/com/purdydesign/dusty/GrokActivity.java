@@ -6,4 +6,9 @@ public class GrokActivity extends DirectSiteActivity {
  @Override String siteName() { return "PWW Grok"; }
  @Override String keyPrefix() { return "grok."; }
  @Override String[] ruledHosts() { return new String[] { "grok.com" }; }
+ /* Grok signs in on xAI's own pages, so they stay in the app (Dec 30, 2026).
+    Hosts from https://docs.grok.com/x-subscription/sign-in-domains
+    (auth.grok.com is already covered by grok.com). */
+ @Override String[] signInHosts() { return new String[] {
+  "accounts.x.ai", "accounts.spacexsi.com", "auth.grokusercontent.com", "auth.grokipedia.com" }; }
 }

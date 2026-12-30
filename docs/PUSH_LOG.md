@@ -60,3 +60,10 @@ Times are Mountain Time (America/Denver).
 - Owner reported intermittent client_id_not_found_in_session after both authentication methods and approved a narrow investigation/change.
 - Skip ChatGPT customization and native background/text zoom during known auth URLs and uncommitted navigations. Recheck the current document URL and visible sign-in controls before applying any CSS/engine; use bounded retries for delayed chat UI. No credentials, tokens, or authorization parameters are recorded. Preserve existing cookies, trusted host allowlist, browser redirects and all other providers.
 - Original auth error is a hypothesis (not a confirmed root cause). 38 native URL checks, 17 document-gate checks, 15 preset checks, 840 Visual Style assertions, and launcher checks passed locally. Android/device sign-in still requires verification; no build started.
+
+## Dec 30, 2026, 4:47 AM MST - keyboard space counted once, Grok sign-in stays in the app
+- Owner reported that logging in is very hard and Gemini jumps and will not take text, then approved these two fixes, push only.
+- MainActivity: the root view still pads for the system bars and keyboard, but now hands the WebView those insets as zero. Before, WebView 139+ could shrink the page for the keyboard a second time. Old line kept, commented out. This as the cause of the Gemini symptom is inferred, not reproduced on a device.
+- GrokActivity: accounts.x.ai, accounts.spacexsi.com, auth.grokusercontent.com and auth.grokipedia.com stay inside the app (hosts from xAI's sign-in domains page). Sign-in with Google, Apple or X still opens the browser.
+- Not included: browser-backed mode (branch dot/pww-browser-backed-auth) and a fixed signing key.
+- No APK build started. Phone test still needed.

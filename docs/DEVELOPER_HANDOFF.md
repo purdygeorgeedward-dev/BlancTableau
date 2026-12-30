@@ -1,5 +1,11 @@
 # Dusty - Developer Handoff
 
+## Dec 30, 2026 update - keyboard and Grok sign-in (branch claude/keyboard-grok-signin, from main)
+- Keyboard: the root view pads for system bars and keyboard and passes those insets to the WebView as zero, so the page is not shrunk twice. https://developer.android.com/develop/ui/views/layout/webapps/understand-window-insets
+- Grok: xAI sign-in hosts stay in the app (GrokActivity.signInHosts).
+- Not built. Check on the phone: tap the message box on every launcher (Gemini first), keyboard open and close, rotate, and Grok email sign-in.
+- Still open: Google/Apple/X sign-in leaves the app (browser-backed mode is on dot/pww-browser-backed-auth, never built); CI debug builds have no fixed signing key; passkeys are not enabled.
+
 Last updated: Dec 12, 2026, 5:05 AM Mountain Time.
 
 ## What Dusty is
