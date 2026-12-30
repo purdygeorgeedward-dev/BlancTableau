@@ -5,7 +5,7 @@
 - Grok: xAI sign-in hosts stay in the app (GrokActivity.signInHosts).
 - Not built. Check on the phone: tap the message box on every launcher (Gemini first), keyboard open and close, rotate, and Grok email sign-in.
 - Later the same morning ("Fix everything"): merged dot/pww-browser-backed-auth (browser mode, default still WebView). A Google, Apple, Microsoft or X sign-in in WebView mode now offers to switch that icon to browser mode. Browser lookup uses MATCH_ALL.
-- Signing: the workflow and app/build.gradle use a fixed key when the repository secrets PWW_KEYSTORE_BASE64, PWW_KEYSTORE_PASSWORD (store and key password the same) and PWW_KEY_ALIAS exist. The owner has to add them. Never commit a key; the repo is public.
+- Signing: the workflow and app/build.gradle use a fixed key when the repository secrets PWW_KEYSTORE_BASE64, PWW_KEYSTORE_PASSWORD (store and key password the same) and PWW_KEY_ALIAS exist. The owner creates them by running tools/set-signing-key.sh in Termux. Never commit a key; the repo is public.
 - Passkeys: not available in WebView mode (WebView passkeys need the app to be linked to a site you own); use browser mode. https://developer.android.com/identity/sign-in/credential-manager-webview
 - Also check on the phone in browser mode: sign in, leave for an email code, come back by Recents and by the launcher icon (the icon may reopen the home page).
 

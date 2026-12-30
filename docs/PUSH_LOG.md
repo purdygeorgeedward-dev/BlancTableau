@@ -80,3 +80,7 @@ Times are Mountain Time (America/Denver).
 - Browser-mode provider lookup uses MATCH_ALL.
 - Signing key read from repository secrets when present; none committed. Keystore file types added to .gitignore.
 - No APK build started. Phone test still needed.
+
+## Dec 30, 2026, 5:30 AM MST - one-command signing key setup
+- Owner: "Set it up." Added tools/set-signing-key.sh. Run in Termux on the phone; it makes the key there and saves the three repository secrets. No key or password is committed or printed.
+- Tested here with a stand-in for the GitHub tool: makes a key that opens, reuses it on a rerun, and leaves a saved key alone. Not run on the phone. No build started.
