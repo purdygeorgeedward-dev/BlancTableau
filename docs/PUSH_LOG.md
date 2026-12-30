@@ -61,9 +61,22 @@ Times are Mountain Time (America/Denver).
 - Skip ChatGPT customization and native background/text zoom during known auth URLs and uncommitted navigations. Recheck the current document URL and visible sign-in controls before applying any CSS/engine; use bounded retries for delayed chat UI. No credentials, tokens, or authorization parameters are recorded. Preserve existing cookies, trusted host allowlist, browser redirects and all other providers.
 - Original auth error is a hypothesis (not a confirmed root cause). 38 native URL checks, 17 document-gate checks, 15 preset checks, 840 Visual Style assertions, and launcher checks passed locally. Android/device sign-in still requires verification; no build started.
 
+## Dec 29, 2026, 09:53 MST — optional browser-backed sign-in mode
+- Owner approved a per-launcher choice between existing customizable WebView and browser-backed mode. The current code routes some cross-host auth links to a different browser session with no shared cookies, and Google OAuth prohibits embedded WebViews; this change uses an actual Custom Tab for the whole site rather than attempting auth state transfer. Existing default, trusted-host navigation, login guard, saved account data, package and signing process remain unchanged.
+- Settings uses per-launcher mode keys, including independent Claude/Duet choices. Explicit launcher starts can switch modes; no automatic reopening after ordinary rotation/resume; confirmed browser provider is selected from generic HTTPS handlers supporting Custom Tabs. If no compatible browser exists, retain settings access rather than silently redirecting to a native LLM or WebView login. Added AndroidX browser 1.8.0 and narrowly scoped package queries; no new artwork or UI changes in existing WebView.
+- 31 browser policy checks, 15 official presets, Start Page tests, 38 ChatGPT URL guards, 17 document guards, 840 visual-style assertions passed locally. Android activity Java syntax and manifest XML checked; full Android compile and provider sign-in on device remain pending. No APK build or release authorized.
+
 ## Dec 30, 2026, 4:47 AM MST - keyboard space counted once, Grok sign-in stays in the app
 - Owner reported that logging in is very hard and Gemini jumps and will not take text, then approved these two fixes, push only.
 - MainActivity: the root view still pads for the system bars and keyboard, but now hands the WebView those insets as zero. Before, WebView 139+ could shrink the page for the keyboard a second time. Old line kept, commented out. This as the cause of the Gemini symptom is inferred, not reproduced on a device.
 - GrokActivity: accounts.x.ai, accounts.spacexsi.com, auth.grokusercontent.com and auth.grokipedia.com stay inside the app (hosts from xAI's sign-in domains page). Sign-in with Google, Apple or X still opens the browser.
-- Not included: browser-backed mode (branch dot/pww-browser-backed-auth) and a fixed signing key.
+- Not included in this first push: browser-backed mode and a fixed signing key (see the next entry).
+- No APK build started. Phone test still needed.
+
+## Dec 30, 2026, 5:16 AM MST - browser mode, sign-in prompt, fixed signing key support
+- Owner: "Fix everything."
+- Merged dot/pww-browser-backed-auth into claude/keyboard-grok-signin. WebView stays the default.
+- New: a Google, Apple, Microsoft or X sign-in page in WebView mode offers to switch that icon to browser mode, instead of opening one page in the browser that never signs the app in.
+- Browser-mode provider lookup uses MATCH_ALL.
+- Signing key read from repository secrets when present; none committed. Keystore file types added to .gitignore.
 - No APK build started. Phone test still needed.

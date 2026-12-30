@@ -34,11 +34,28 @@ jobs:
           javac -d out-tests app/src/main/java/com/purdydesign/dusty/ChatAuthGuard.java tests/ChatAuthGuardTest.java
           java -cp out-tests com.purdydesign.dusty.ChatAuthGuardTest
           node tests/chat_auth_document_test.js
+      - name: Browser-backed mode checks
+        run: |
+          javac -d out-tests app/src/main/java/com/purdydesign/dusty/StartPage.java app/src/main/java/com/purdydesign/dusty/BrowserMode.java tests/BrowserModeTest.java
+          java -cp out-tests com.purdydesign.dusty.BrowserModeTest
       - name: Visual Style regression checks
         run: |
           javac -d out-tests app/src/main/java/com/purdydesign/dusty/VisualStyle.java tests/VisualStyleTest.java
           java -cp out-tests com.purdydesign.dusty.VisualStyleTest
+      - name: Load the fixed signing key, if set
+        env:
+          KEYSTORE_BASE64: ${{ secrets.PWW_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/pww.keystore"
+            echo "PWW_KEYSTORE_FILE=$RUNNER_TEMP/pww.keystore" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No fixed signing key set. This APK gets a one-off key and may not install over an earlier one."
+          fi
       - run: gradle :app:assembleDebug
+        env:
+          PWW_KEYSTORE_PASSWORD: ${{ secrets.PWW_KEYSTORE_PASSWORD }}
+          PWW_KEY_ALIAS: ${{ secrets.PWW_KEY_ALIAS }}
       - uses: actions/upload-artifact@v4
         with:
           # name: WebDuster-debug

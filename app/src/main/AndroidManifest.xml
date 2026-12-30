@@ -1,5 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 <uses-permission android:name="android.permission.INTERNET"/>
+<!-- Restrict browser discovery to generic web handlers and Custom Tabs providers. -->
+<queries>
+ <intent><action android:name="android.support.customtabs.action.CustomTabsService"/></intent>
+ <intent><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="https"/></intent>
+</queries>
 <!-- No microphone or camera permission on purpose: the page can't use the mic. -->
 <!-- <application android:label="WebDuster" ...> (WebDuster name, Dec 9, 2026) -->
 <application android:label="Plain White Wrapper" android:icon="@mipmap/ic_wrapper" android:theme="@android:style/Theme.Material.NoActionBar" android:usesCleartextTraffic="false" android:allowBackup="false">

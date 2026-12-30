@@ -2,3 +2,8 @@
 **/build/
 local.properties
 .idea/
+
+# Signing keys never go in the repo (public).
+*.keystore
+*.jks
+*.p12

@@ -6,6 +6,15 @@
 
 A plain, customizable Android WebView wrapper for your favorite AI services. One app, separate launcher icons and direct website entry points.
 
+## Browsing Mode
+
+Long-press any PWW launcher icon, choose **Settings → Browsing Mode**. Each launcher remembers its own choice.
+
+- **Customizable WebView** (existing default): retains current visual styles, start page, browser storage and login session unchanged.
+- **Browser-backed sign-in**: opens the complete site in a compatible installed browser's Custom Tab, so the same browser handles both login and chat. PWW does not customize or inject scripts into the tab, obtain its cookies, capture credentials, copy authorization callbacks or bypass provider restrictions. Browser sessions and WebView sessions remain separate.
+
+Save a mode and reopen the launcher icon to switch. If a selected browser-backed tab is closed, Open site and Settings are available. Custom Tabs rely on the installed browser and each provider's supported authentication methods.
+
 ## Pick your AI
 
 | | Launcher | Direct link |

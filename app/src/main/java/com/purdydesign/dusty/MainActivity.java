@@ -12,6 +12,9 @@ import java.util.*;
 import java.util.regex.*;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import androidx.browser.customtabs.CustomTabsClient;
+import androidx.browser.customtabs.CustomTabsIntent;
+import android.content.pm.ResolveInfo;
 
 /*
  * Dusty: a plain WebView for chatgpt.com. The other icons (Claude Duet,
@@ -91,6 +94,89 @@ public class MainActivity extends Activity {
  boolean isOn(Rule r) { return prefs().getBoolean(keyPrefix() + "rule." + r.id, r.defaultOn); }
 
  private String activeStartPage = "";
+ private boolean browserBackedSession = false, launchAfterModeChange = false;
+ private String browserModeKey() { return BrowserMode.preferenceKey(getClass().getSimpleName()); }
+ private boolean browserBackedPreferred() { return BrowserMode.isBrowserBacked(prefs().getString(browserModeKey(), "")); }
+ private String browserLaunchUrl() { return BrowserMode.launchUrl(home(), savedStartPage()); }
+
+ // Keep signin and subsequent browsing in the same actual browser session.
+ // Never copy cookies, credentials or OAuth callbacks into the WebView.
+ private void openBrowserSite() {
+  String url = browserLaunchUrl();
+  if (url == null) {
+   Toast.makeText(this, "Invalid start page", Toast.LENGTH_SHORT).show();
+   return;
+  }
+  Intent browserQuery = new Intent(Intent.ACTION_VIEW, Uri.parse("https://example.invalid/"))
+   .addCategory(Intent.CATEGORY_BROWSABLE);
+  List<String> candidates = new ArrayList<>();
+  // Flag 0 can list only the default browser; MATCH_ALL lists every browser (Dec 30, 2026).
+  // for (ResolveInfo h : getPackageManager().queryIntentActivities(browserQuery, 0)) {
+  for (ResolveInfo h : getPackageManager().queryIntentActivities(browserQuery, android.content.pm.PackageManager.MATCH_ALL)) {
+   if (h.activityInfo != null && !candidates.contains(h.activityInfo.packageName)) candidates.add(h.activityInfo.packageName);
+  }
+  String provider = CustomTabsClient.getPackageName(this, candidates);
+  if (provider == null || !candidates.contains(provider)) {
+   Toast.makeText(this, "No compatible browser available. Change Browsing Mode in Settings.", Toast.LENGTH_LONG).show();
+   return;
+  }
+  try {
+   CustomTabsIntent tab = new CustomTabsIntent.Builder().setShowTitle(false).build();
+   tab.intent.setPackage(provider);
+   tab.launchUrl(this, Uri.parse(url));
+  } catch (ActivityNotFoundException | SecurityException e) {
+   Toast.makeText(this, "Browser couldn't open the site. Try again or change Browsing Mode.", Toast.LENGTH_LONG).show();
+  }
+ }
+ // Google, Apple, Microsoft and X sign-in cannot finish in the WebView. Sending
+ // that one page to the browser never signed the app in, so offer to run this
+ // icon's whole site in the browser instead (Dec 30, 2026).
+ private boolean offeringBrowserMode = false;
+ private void offerBrowserMode() {
+  if (offeringBrowserMode || isFinishing()) return;
+  offeringBrowserMode = true;
+  new AlertDialog.Builder(this).setTitle("Sign-in needs your browser")
+   .setMessage("This sign-in can't finish inside the app. Browser mode opens this icon's whole site in your browser, and you sign in there. The app's styles and hidden buttons don't apply in browser mode. You can switch back in Settings.")
+   .setPositiveButton("Use browser mode", (d, w) -> {
+    prefs().edit().putString(browserModeKey(), BrowserMode.valueFor(true)).apply();
+    setIntent(new Intent(Intent.ACTION_MAIN).setClass(this, getClass()));
+    launchAfterModeChange = true;
+    recreate();
+   })
+   .setNegativeButton("Not now", null)
+   .setOnDismissListener(d -> offeringBrowserMode = false)
+   .show();
+ }
+ // Only visible when the user closes a browser tab or opens Settings deliberately.
+ private void showBrowserLanding() {
+  LinearLayout box = new LinearLayout(this);
+  box.setOrientation(LinearLayout.VERTICAL);
+  box.setGravity(Gravity.CENTER);
+  int pad = (int) (20 * getResources().getDisplayMetrics().density);
+  box.setPadding(pad, pad, pad, pad);
+  TextView name = new TextView(this); name.setText(siteName()); name.setTextSize(20);
+  Button open = new Button(this); open.setText("Open site"); open.setOnClickListener(v -> {
+   if (browserBackedPreferred()) openBrowserSite();
+   else { setIntent(new Intent(Intent.ACTION_MAIN).setClass(this, getClass())); launchAfterModeChange = true; recreate(); }
+  });
+  Button settingsButton = new Button(this); settingsButton.setText("Settings"); settingsButton.setOnClickListener(v -> settings());
+  box.addView(name); box.addView(open); box.addView(settingsButton); setContentView(box);
+ }
+ void editBrowserMode() {
+  String[] names = {"Customizable WebView", "Browser-backed sign-in"};
+  final int[] choice = {browserBackedPreferred() ? 1 : 0};
+  new AlertDialog.Builder(this).setTitle("Browsing Mode")
+   .setSingleChoiceItems(names, choice[0], (d, index) -> choice[0] = index)
+   .setNegativeButton("Cancel", null)
+   .setPositiveButton("Save", (d, w) -> {
+    prefs().edit().putString(browserModeKey(), BrowserMode.valueFor(choice[0] == 1)).apply();
+    Toast.makeText(this, "Browsing mode saved for next launch", Toast.LENGTH_SHORT).show();
+   })
+   .setNeutralButton("About modes", (d, w) -> new AlertDialog.Builder(this)
+    .setTitle("Browsing Modes")
+    .setMessage("WebView keeps your custom styles and its own sign-in. Browser-backed mode uses your browser for both sign-in and chat, so its normal login works where supported. PWW visual styles do not apply inside the browser. Both sessions stay separate; neither is cleared.")
+    .setPositiveButton("OK", null).show()).show();
+ }
  private String startPageKey() { return "start_page." + getClass().getSimpleName(); }
  private String savedStartPage() {
   String validated = StartPage.validate(prefs().getString(startPageKey(), ""));
@@ -147,7 +233,10 @@ public class MainActivity extends Activity {
   Button startPage = new Button(this);
   startPage.setText("Start Page");
   LinearLayout startPageRow = new LinearLayout(this);
-  startPageRow.addView(startPage, new LinearLayout.LayoutParams(-2, -2));
+  startPageRow.addView(startPage, new LinearLayout.LayoutParams(0, -2, 1));
+  Button browserMode = new Button(this);
+  browserMode.setText("Browsing Mode");
+  startPageRow.addView(browserMode, new LinearLayout.LayoutParams(0, -2, 1));
   AlertDialog settingsDialog = new AlertDialog.Builder(this).setTitle(siteName() + " settings")
    .setView(startPageRow)
    .setMultiChoiceItems(names, selected, (d, i, checked) -> selected[i] = checked)
@@ -160,6 +249,7 @@ public class MainActivity extends Activity {
    })
    .setNeutralButton("Visual Style", (d, w) -> new VisualStyleDialog(this).show()).show();
   startPage.setOnClickListener(v -> { settingsDialog.dismiss(); editStartPage(); });
+  browserMode.setOnClickListener(v -> { settingsDialog.dismiss(); editBrowserMode(); });
  }
 
  // ---- Text settings (line spacing, size, letter spacing, your own CSS) ----
@@ -302,6 +392,15 @@ public class MainActivity extends Activity {
   super.onCreate(state);
   // clean=getPreferences(0).getBoolean("clean",true);
   loadRules();
+  browserBackedSession = browserBackedPreferred();
+  if (browserBackedSession) {
+   showBrowserLanding();
+   if (ACTION_SETTINGS.equals(getIntent().getAction())) settings();
+   else if (BrowserMode.shouldAutoOpen(state != null,
+       state != null && state.getBoolean("launchAfterModeChange", false),
+       Intent.ACTION_MAIN.equals(getIntent().getAction()))) openBrowserSite();
+   return;
+  }
   LinearLayout root=new LinearLayout(this);root.setOrientation(1);
   // Passed the handled insets on to the WebView, so the keyboard was counted twice (Dec 30, 2026):
   // root.setOnApplyWindowInsetsListener((v,i)->{if(android.os.Build.VERSION.SDK_INT>=30){android.graphics.Insets b=i.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.ime());v.setPadding(b.left,b.top,b.right,b.bottom);}else{v.setPadding(0,i.getSystemWindowInsetTop(),0,i.getSystemWindowInsetBottom());}return i;});
@@ -343,7 +442,7 @@ public class MainActivity extends Activity {
   applyTextZoom();
   CookieManager.getInstance().setAcceptCookie(true);CookieManager.getInstance().setAcceptThirdPartyCookies(web,true);
   web.setWebViewClient(new WebViewClient(){
-   @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){if(!r.isForMainFrame())return false;Uri u=r.getUrl();if(trusted(u) || StartPage.sameOrigin(activeStartPage, u.toString()))return false;if("https".equals(u.getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception e){Toast.makeText(getApplicationContext(),"No browser available",0).show();}return true;}
+   @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){if(!r.isForMainFrame())return false;Uri u=r.getUrl();if(trusted(u) || StartPage.sameOrigin(activeStartPage, u.toString()))return false;if("https".equals(u.getScheme()) && BrowserMode.isOutsideSignIn(u.getHost(),u.getPath())){offerBrowserMode();return true;}if("https".equals(u.getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception e){Toast.makeText(getApplicationContext(),"No browser available",0).show();}return true;}
    // For ChatGPT, wait until the committed document is available. During sign-in
    // redirects a WebView's getUrl() can still describe the previous page.
    @Override public void onPageStarted(WebView v,String url,android.graphics.Bitmap icon){
@@ -374,7 +473,13 @@ public class MainActivity extends Activity {
  @Override protected void onNewIntent(Intent intent) {
   super.onNewIntent(intent); setIntent(intent);
   if (ACTION_SETTINGS.equals(intent.getAction())) settings();
-  else if (Intent.ACTION_MAIN.equals(intent.getAction()) && !activeStartPage.equals(savedStartPage())) openStartPage();
+  else if (Intent.ACTION_MAIN.equals(intent.getAction())) {
+   if (browserBackedSession != browserBackedPreferred()) {
+    launchAfterModeChange = true;
+    recreate();
+   } else if (browserBackedSession) openBrowserSite();
+   else if (!activeStartPage.equals(savedStartPage())) openStartPage();
+  }
  }
  @Override protected void onActivityResult(int req,int res,Intent data){
   super.onActivityResult(req,res,data);
@@ -384,8 +489,13 @@ public class MainActivity extends Activity {
    callback.onReceiveValue(res==RESULT_OK && data!=null ? data.getData() : null);
   }
  }
- @Override protected void onResume(){super.onResume();reloadBackgroundImage();filter();}
- @Override protected void onPause(){super.onPause();CookieManager.getInstance().flush();}
- @Override protected void onSaveInstanceState(Bundle b){b.putString("activeStartPage", activeStartPage);web.saveState(b);super.onSaveInstanceState(b);}
- @Override public void onBackPressed(){if(web.canGoBack())web.goBack();else super.onBackPressed();}
+ @Override protected void onResume(){super.onResume();if(web!=null){reloadBackgroundImage();filter();}}
+ @Override protected void onPause(){super.onPause();if(web!=null)CookieManager.getInstance().flush();}
+ @Override protected void onSaveInstanceState(Bundle b){
+  b.putString("activeStartPage", activeStartPage);
+  b.putBoolean("launchAfterModeChange", launchAfterModeChange);
+  if(web!=null)web.saveState(b);
+  super.onSaveInstanceState(b);
+ }
+ @Override public void onBackPressed(){if(web!=null&&web.canGoBack())web.goBack();else super.onBackPressed();}
 }

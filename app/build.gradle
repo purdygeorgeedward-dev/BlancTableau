@@ -5,5 +5,21 @@ android {
  compileSdk 35
  // defaultConfig { applicationId 'com.purdy.webduster'; minSdk 26; targetSdk 35; versionCode 1; versionName '0.1.0' }
  defaultConfig { applicationId 'com.purdydesign.dusty'; minSdk 26; targetSdk 35; versionCode 1; versionName '0.1.0' }
+ // A fixed key lets a new build install over the last one and keep its logins.
+ // The workflow supplies it from repository secrets; without them Gradle uses its own debug key.
+ // Never commit a key or password here: this repository is public.
+ signingConfigs {
+  debug {
+   def keystore = System.getenv('PWW_KEYSTORE_FILE')
+   if (keystore) {
+    storeFile file(keystore)
+    storePassword System.getenv('PWW_KEYSTORE_PASSWORD')
+    keyAlias System.getenv('PWW_KEY_ALIAS')
+    keyPassword System.getenv('PWW_KEYSTORE_PASSWORD')
+   }
+  }
+ }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
+
+dependencies { implementation 'androidx.browser:browser:1.8.0' }
