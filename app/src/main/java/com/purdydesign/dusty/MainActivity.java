@@ -238,6 +238,10 @@ public class MainActivity extends Activity {
   Button browserMode = new Button(this);
   browserMode.setText("Browsing Mode");
   startPageRow.addView(browserMode, new LinearLayout.LayoutParams(0, -2, 1));
+  Button apiMode = new Button(this);
+  boolean hasApi = isChatGPT();
+  apiMode.setText("API Chat");
+  if(hasApi) startPageRow.addView(apiMode,new LinearLayout.LayoutParams(0,-2,1));
   AlertDialog settingsDialog = new AlertDialog.Builder(this).setTitle(siteName() + " settings")
    .setView(startPageRow)
    .setMultiChoiceItems(names, selected, (d, i, checked) -> selected[i] = checked)
@@ -251,6 +255,7 @@ public class MainActivity extends Activity {
    .setNeutralButton("Visual Style", (d, w) -> new VisualStyleDialog(this).show()).show();
   startPage.setOnClickListener(v -> { settingsDialog.dismiss(); editStartPage(); });
   browserMode.setOnClickListener(v -> { settingsDialog.dismiss(); editBrowserMode(); });
+  if(hasApi) apiMode.setOnClickListener(v -> { settingsDialog.dismiss(); ApiChatActivity.open(this,"openai"); });
  }
 
  // ---- Text settings (line spacing, size, letter spacing, your own CSS) ----

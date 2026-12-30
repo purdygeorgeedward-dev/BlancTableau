@@ -29,14 +29,16 @@ expected = {
     'PerplexityActivity': ('perplexity', 'https://www.perplexity.ai/'),
     'DeepSeekActivity': ('deepseek', 'https://chat.deepseek.com/'),
 }
-assert len(a.findall('activity')) == len(expected) + 1
-internal = a.find("activity[@android:name='.DeepSeekApiActivity']", {'android': ns[1:-1]})
-assert internal is not None and internal.get(ns+'exported') == 'false' and not internal.findall('intent-filter')
+internal_names = {'DeepSeekApiActivity', 'ApiChatActivity'}
+assert len(a.findall('activity')) == len(expected) + len(internal_names)
+for internal_name in internal_names:
+    internal = a.find("activity[@android:name='." + internal_name + "']", {'android': ns[1:-1]})
+    assert internal is not None and internal.get(ns+'exported') == 'false' and not internal.findall('intent-filter')
 ids, tasks = set(), set()
 for activity in a.findall('activity'):
     assert activity.get(ns+'theme') is None  # every launcher inherits the shared light theme
     name = activity.get(ns+'name').lstrip('.')
-    if name == 'DeepSeekApiActivity':
+    if name in internal_names:
         continue
     icon, url = expected[name]
     assert activity.get(ns+'icon') == '@mipmap/ic_'+icon

@@ -15,6 +15,12 @@ Long-press any PWW launcher icon, choose **Settings → Browsing Mode**. Each la
 
 Save a mode and reopen the launcher icon to switch. If a selected browser-backed tab is closed, Open site and Settings are available. Custom Tabs rely on the installed browser and each provider's supported authentication methods.
 
+## ChatGPT API Chat (optional)
+
+Long-press **PWW ChatGPT → Settings → API Chat**. This independent native chat uses your own [OpenAI API key](https://platform.openai.com/api-keys), not your ChatGPT subscription. Select an available model, attach documents or images, and choose web search, hosted code execution or image generation from Options. Audio transcription and offline device read-aloud are also available. The low-cost default is GPT-6 Luna. Charges are paid directly to OpenAI; [API pricing](https://platform.openai.com/pricing/) varies by model and tool.
+
+Web mode and web history stay separate. API history is stored locally as one text conversation that can be exported; links and generated files can be opened/saved during the current API session. See the [native API implementation notes](docs/NATIVE_API_MODE.md).
+
 ## DeepSeek API Chat (optional)
 
 Long-press **PWW DeepSeek → Settings → Open DeepSeek API Chat**. The independent client uses your own key from the [DeepSeek API platform](https://platform.deepseek.com/). It supports Flash conversations, thinking and web search, link reading and citations, document/image uploads, voice input, read-aloud, and local history import/export. The API is billed separately by [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing/). No PWW server or shared API key is required.

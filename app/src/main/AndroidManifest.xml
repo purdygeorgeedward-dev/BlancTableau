@@ -3,6 +3,7 @@
 <!-- Restrict browser discovery to generic web handlers and Custom Tabs providers. -->
 <queries>
  <intent><action android:name="android.support.customtabs.action.CustomTabsService"/></intent>
+ <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
  <intent><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="https"/></intent>
 </queries>
 <!-- Optional voice input is requested at runtime only in the isolated DeepSeek API client. -->
@@ -36,5 +37,7 @@
 </activity>
 <!-- Internal, cannot be launched by outside websites or other applications. -->
 <activity android:name=".DeepSeekApiActivity" android:label="PWW DeepSeek API" android:exported="false"
+ android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize"/>
+<activity android:name=".ApiChatActivity" android:label="PWW API Chat" android:exported="false"
  android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize"/>
 </application></manifest>
