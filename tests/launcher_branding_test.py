@@ -29,11 +29,15 @@ expected = {
     'PerplexityActivity': ('perplexity', 'https://www.perplexity.ai/'),
     'DeepSeekActivity': ('deepseek', 'https://chat.deepseek.com/'),
 }
-assert len(a.findall('activity')) == len(expected)
+assert len(a.findall('activity')) == len(expected) + 1
+internal = a.find("activity[@android:name='.DeepSeekApiActivity']", {'android': ns[1:-1]})
+assert internal is not None and internal.get(ns+'exported') == 'false' and not internal.findall('intent-filter')
 ids, tasks = set(), set()
 for activity in a.findall('activity'):
     assert activity.get(ns+'theme') is None  # every launcher inherits the shared light theme
     name = activity.get(ns+'name').lstrip('.')
+    if name == 'DeepSeekApiActivity':
+        continue
     icon, url = expected[name]
     assert activity.get(ns+'icon') == '@mipmap/ic_'+icon
     assert activity.get(ns+'exported') == 'true'
@@ -90,6 +94,6 @@ assert {Path(asset).name for asset in readme_images} == expected_readme_images
 for _,url in expected.values():
     assert f'({url})' in readme, url
 assert len(list((root/'docs/artwork').glob('*'))) == 7
-assert {e.get(ns+'name') for e in manifest.findall('uses-permission')} == {'android.permission.INTERNET'}
+assert {e.get(ns+'name') for e in manifest.findall('uses-permission')} == {'android.permission.INTERNET', 'android.permission.RECORD_AUDIO'}
 assert 'applicationId \'com.purdydesign.dusty\'' in (root/'app/build.gradle').read_text()
 print('PASS: seven direct launcher mappings, seven unique settings/task links, eight icon resource pairs, README assets, permissions, app identity and shared light defaults.')

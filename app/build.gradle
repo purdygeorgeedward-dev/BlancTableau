@@ -19,7 +19,17 @@ android {
    }
   }
  }
+ sourceSets { main.assets.srcDir layout.buildDirectory.dir('generated/pwwDeepSeekAssets') }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 
 dependencies { implementation 'androidx.browser:browser:1.8.0' }
+
+// Fetch and build the pinned MIT-licensed frontend before Android packages its assets.
+tasks.register('prepareDeepSeekApi', Exec) {
+ def target = layout.buildDirectory.dir('generated/pwwDeepSeekAssets/deepseek-api')
+ inputs.files(rootProject.file('tools/build_deepseek_api.sh'), rootProject.file('tools/patch_deepseek_api.py'), rootProject.file('tools/deepseek_notices.py'))
+ outputs.dir(target)
+ commandLine 'bash', rootProject.file('tools/build_deepseek_api.sh').absolutePath, target.get().asFile.absolutePath
+}
+tasks.named('preBuild').configure { dependsOn 'prepareDeepSeekApi' }

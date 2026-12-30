@@ -5,7 +5,9 @@
  <intent><action android:name="android.support.customtabs.action.CustomTabsService"/></intent>
  <intent><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="https"/></intent>
 </queries>
-<!-- No microphone or camera permission on purpose: the page can't use the mic. -->
+<!-- Optional voice input is requested at runtime only in the isolated DeepSeek API client. -->
+<uses-permission android:name="android.permission.RECORD_AUDIO"/>
+<uses-feature android:name="android.hardware.microphone" android:required="false"/>
 <!-- <application android:label="WebDuster" ...> (WebDuster name, Dec 9, 2026) -->
 <application android:label="Plain White Wrapper" android:icon="@mipmap/ic_wrapper" android:theme="@style/PwwLightTheme" android:usesCleartextTraffic="false" android:allowBackup="false">
 <activity android:name=".MainActivity" android:label="PWW ChatGPT" android:icon="@mipmap/ic_chatgpt" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
@@ -32,4 +34,7 @@
 <activity android:name=".DeepSeekActivity" android:label="PWW DeepSeek" android:icon="@mipmap/ic_deepseek" android:taskAffinity="com.purdydesign.dusty.deepseek" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
 <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts_deepseek"/>
 </activity>
+<!-- Internal, cannot be launched by outside websites or other applications. -->
+<activity android:name=".DeepSeekApiActivity" android:label="PWW DeepSeek API" android:exported="false"
+ android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize"/>
 </application></manifest>
