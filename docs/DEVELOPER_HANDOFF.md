@@ -191,3 +191,31 @@ reject embedded WebViews; do not bypass provider restrictions.
 
 ## Dec 30, 2026 — Optional DeepSeek API mode
 - Preview 4 base retained, new mode separate from web. See [implementation and test checklist](DEEPSEEK_API_MODE.md).
+
+## Dec 31, 2026 - per-site fixes (branch claude/per-llm-fixes, from dot/pww-universal-api build 12)
+Owner asked: "Determine how to make PWW functional. Add a branch with corrective code for each LLM to make it work right."
+One commit for all sites, then one per site. Nothing built or phone tested. Web mode only; the API chat clients are unchanged.
+
+All seven sites:
+- Settings, Page tools: reload, start page, page changes off (ChatGPT, Claude, Duet, Gemini), reset this sign-in (cookies only).
+- File picker takes every accepted type and several files. Saving to Downloads (Android 10+) for signed-in, blob: and data: downloads.
+  https://developer.android.com/reference/android/webkit/WebChromeClient.FileChooserParams
+- A lost WebView renderer shows a reload screen instead of closing the app.
+- Google, Apple, Microsoft and X sign-in still need browser mode; app styles do not apply there. Not worked around on purpose.
+
+| Site | Changed in code | Inferred, not seen | Phone test |
+|---|---|---|---|
+| ChatGPT | Reset also clears openai.com cookies; chat.openai.com stays in app | Stale cookies behind client_id_not_found_in_session | Email sign-in, attach, download |
+| Claude | Paste the emailed sign-in link; no styles or script on sign-in pages | That app styles or script hurt sign-in; link host is claude.ai | Request link in app, copy, paste |
+| Claude Duet | Claude's changes, plus return to /messages after sign-in | Where claude.ai lands after sign-in | Sign in from the Duet icon |
+| Gemini | No longer hides .mic-button-container; page changes off switch | That the box held Send | Type and send, signed out. If it fails, turn page changes off and retry |
+| Grok | All of spacexsi.com, grokusercontent.com, grokipedia.com stay in app | grok.com works in WebView | Email sign-in |
+| Perplexity | Paste the emailed sign-in link | Link format and host | Request link in app, copy, paste |
+| DeepSeek | No site-specific change | Nothing found to fix in code | Email or phone sign-in |
+
+Signed-out Gemini has no history or uploads (sources from March 2025, may have changed):
+https://www.androidauthority.com/google-gemini-login-restriction-3537530/
+Grok domains: https://docs.grok.com/x-subscription/sign-in-domains
+Claude login: https://support.claude.com/en/articles/13189465-log-in-to-your-claude-account
+Could not read: OpenAI's login help page, chat.deepseek.com's sign-in page.
+Checked here: every workflow test passes (29 new page tool checks); all Java compiles against the Android 15 framework jar with stand-ins for androidx.browser. No Gradle build.

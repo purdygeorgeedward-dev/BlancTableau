@@ -37,6 +37,7 @@ public class MainActivity extends Activity {
  String[] ruledHosts() { return new String[] { "chatgpt.com" }; }
  /* Extra pages that stay inside the app (sign-in), without rules. */
  /* chat.openai.com is ChatGPT's old address; without it an old link leaves the app. */
+ // String[] signInHosts() { return new String[] { "auth.openai.com", "auth0.openai.com" }; }
  String[] signInHosts() { return new String[] { "auth.openai.com", "auth0.openai.com", "chat.openai.com" }; }
  /* Page tools (Dec 31, 2026). linkHosts: this icon's own pages. resetHosts:
     whose cookies "Reset this sign-in" clears. */
@@ -286,6 +287,7 @@ public class MainActivity extends Activity {
   return validated == null ? "" : validated;
  }
  void openStartPage() {
+  if (web == null) { recreate(); return; }
   activeStartPage = savedStartPage();
   web.loadUrl(activeStartPage.isEmpty() ? home() : activeStartPage);
  }
@@ -351,6 +353,7 @@ public class MainActivity extends Activity {
   Button tools = new Button(this);
   tools.setText("Page tools");
   if (web != null) top.addView(tools, new LinearLayout.LayoutParams(-1, -2));
+  // .setView(startPageRow) (one row only, before Page tools, Dec 31, 2026)
   AlertDialog settingsDialog = new AlertDialog.Builder(this).setTitle(siteName() + " settings")
    .setView(top)
    .setMultiChoiceItems(names, selected, (d, i, checked) -> selected[i] = checked)
@@ -593,7 +596,7 @@ public class MainActivity extends Activity {
     return true;
    }
   });
-  web.setWebChromeClient(new WebChromeClient(){@Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> cb,FileChooserParams p){if(upload!=null)upload.onReceiveValue(null);upload=cb;try{startActivityForResult(pickFiles(p),7);return true;}catch(Exception e){upload.onReceiveValue(null);upload=null;return false;}}});
+  web.setWebChromeClient(new WebChromeClient(){@Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> cb,FileChooserParams p){if(upload!=null)upload.onReceiveValue(null);upload=cb;/* was p.createIntent() */try{startActivityForResult(pickFiles(p),7);return true;}catch(Exception e){upload.onReceiveValue(null);upload=null;return false;}}});
   web.setDownloadListener((url,ua,cd,mime,len)->{if(FileSaver.supported()){if(web!=null)FileSaver.save(this,web,url,ua,cd,mime);return;}Uri u=Uri.parse(url);if(!"https".equals(u.getScheme())){Toast.makeText(this,"This download type is not supported",0).show();return;}try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception e){Toast.makeText(this,"No browser available",0).show();}});
   // if(state==null || web.restoreState(state)==null)web.loadUrl(HOME); (one site only, Dec 12, 2026)
   activeStartPage = savedStartPage();

@@ -9,6 +9,7 @@ abstract class DirectSiteActivity extends MainActivity {
  @Override void settings() {
   String providerId=apiProviderId();
   boolean hasApi=ApiProviders.find(providerId)!=null;
+  // String[] entries=hasApi?new String[]{"Start Page", "Browsing Mode", "API Chat"}:new String[]{"Start Page", "Browsing Mode"};
   java.util.List<String> entries=new java.util.ArrayList<>(java.util.Arrays.asList("Start Page", "Browsing Mode"));
   if(hasApi) entries.add("API Chat");
   if(web!=null) entries.add("Page tools");

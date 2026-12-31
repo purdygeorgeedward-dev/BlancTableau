@@ -7,6 +7,7 @@ public class DeepSeekActivity extends DirectSiteActivity {
  @Override String keyPrefix() { return "deepseek."; }
  @Override void settings() {
   new android.app.AlertDialog.Builder(this).setTitle(siteName() + " settings")
+   // .setItems(new String[]{"Start Page", "Browsing Mode", "Open DeepSeek API Chat"}, (d, index) -> {
    .setItems(web != null ? new String[]{"Start Page", "Browsing Mode", "Open DeepSeek API Chat", "Page tools"}
      : new String[]{"Start Page", "Browsing Mode", "Open DeepSeek API Chat"}, (d, index) -> {
     if (index == 0) editStartPage();
