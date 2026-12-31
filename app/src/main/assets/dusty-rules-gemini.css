@@ -26,7 +26,8 @@
 button[data-node-type="speech_dictation_mic_button"],
 button[aria-label="Microphone"],
 speech-dictation-mic-button,
-.mic-button-container,
+/* .mic-button-container, commented out Dec 31, 2026: it hid a whole box that may
+   also hold Send, which would leave typed text unsendable. Not seen on the live page. */
 /* Gemini Live (voice chat) button. UNCONFIRMED (aimori) */
 button[aria-label*="Gemini Live"],
 [role="button"][aria-label*="Gemini Live"] {
