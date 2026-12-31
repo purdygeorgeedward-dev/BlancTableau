@@ -44,6 +44,10 @@ jobs:
         run: |
           javac -d out-tests app/src/main/java/com/purdydesign/dusty/StartPage.java app/src/main/java/com/purdydesign/dusty/BrowserMode.java tests/BrowserModeTest.java
           java -cp out-tests com.purdydesign.dusty.BrowserModeTest
+      - name: Page tools checks
+        run: |
+          javac -d out-tests app/src/main/java/com/purdydesign/dusty/PageTools.java tests/PageToolsTest.java
+          java -cp out-tests com.purdydesign.dusty.PageToolsTest
       - name: Visual Style regression checks
         run: |
           javac -d out-tests app/src/main/java/com/purdydesign/dusty/VisualStyle.java tests/VisualStyleTest.java

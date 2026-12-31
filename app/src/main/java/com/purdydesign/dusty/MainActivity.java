@@ -37,6 +37,14 @@ public class MainActivity extends Activity {
  String[] ruledHosts() { return new String[] { "chatgpt.com" }; }
  /* Extra pages that stay inside the app (sign-in), without rules. */
  String[] signInHosts() { return new String[] { "auth.openai.com", "auth0.openai.com" }; }
+ /* Page tools (Dec 31, 2026). linkHosts: this icon's own pages. resetHosts:
+    whose cookies "Reset this sign-in" clears. */
+ String[] linkHosts() {
+  List<String> all = new ArrayList<>(Arrays.asList(ruledHosts()));
+  all.addAll(Arrays.asList(signInHosts()));
+  return all.toArray(new String[0]);
+ }
+ String[] resetHosts() { return linkHosts(); }
  static boolean hostIn(String h, String[] list) { if (h == null) return false; for (String d : list) if (h.equals(d) || h.endsWith("." + d)) return true; return false; }
  static final String ACTION_SETTINGS = "com.purdydesign.dusty.SETTINGS";
 
@@ -91,6 +99,60 @@ public class MainActivity extends Activity {
  }
 
  SharedPreferences prefs() { return getSharedPreferences("dusty", 0); }
+ /* "Page changes off": no style sheet, script, wallpaper or text size from this app.
+    It shows whether a page problem is caused by the app or by the site. */
+ private boolean plainPage() { return !rulesAsset().isEmpty() && prefs().getBoolean(keyPrefix() + "plain_page", false); }
+
+ // ---- Page tools: the app has no address bar, so a stuck page needs these ----
+ void pageTools() {
+  if (web == null) return;
+  List<String> names = new ArrayList<>();
+  List<Runnable> actions = new ArrayList<>();
+  names.add("Reload this page"); actions.add(() -> web.reload());
+  names.add("Go to the start page"); actions.add(this::openStartPage);
+  if (!rulesAsset().isEmpty()) {
+   final boolean plain = plainPage();
+   names.add(plain ? "Turn app page changes on" : "Turn app page changes off");
+   actions.add(() -> {
+    prefs().edit().putBoolean(keyPrefix() + "plain_page", !plain).apply();
+    web.reload();
+   });
+  }
+  names.add("Reset this sign-in"); actions.add(this::confirmResetSignIn);
+  new AlertDialog.Builder(this).setTitle(siteName() + " page tools")
+   .setItems(names.toArray(new String[0]), (d, i) -> { if (web != null) actions.get(i).run(); })
+   .setNegativeButton("Cancel", null).show();
+ }
+ private void confirmResetSignIn() {
+  new AlertDialog.Builder(this).setTitle("Reset this sign-in?")
+   .setMessage("This clears this site's cookies inside the app, so you have to sign in again. The Claude and Claude Duet icons share one sign-in.")
+   .setNegativeButton("Cancel", null)
+   .setPositiveButton("Reset", (d, w) -> resetSignIn()).show();
+ }
+ private void resetSignIn() {
+  CookieManager cookies = CookieManager.getInstance();
+  for (String host : resetHosts()) {
+   int dot = host.lastIndexOf('.', host.lastIndexOf('.') - 1);
+   String base = dot < 0 ? host : host.substring(dot + 1);
+   for (String h : new String[] { host, "www." + host }) {
+    String url = "https://" + h + "/";
+    String all = cookies.getCookie(url);
+    if (all == null) continue;
+    for (String pair : all.split(";")) {
+     String name = pair.split("=", 2)[0].trim();
+     if (name.isEmpty()) continue;
+     String dead = name + "=; Max-Age=0; Path=/; Secure";
+     cookies.setCookie(url, dead);
+     if (!name.startsWith("__Host-")) {
+      cookies.setCookie(url, dead + "; Domain=" + host);
+      cookies.setCookie(url, dead + "; Domain=" + base);
+     }
+    }
+   }
+  }
+  cookies.flush();
+  if (web != null) openStartPage();
+ }
  // boolean isOn(Rule r) { return prefs().getBoolean("rule." + r.id, r.defaultOn); } (one site only, Dec 12, 2026)
  boolean isOn(Rule r) { return prefs().getBoolean(keyPrefix() + "rule." + r.id, r.defaultOn); }
 
@@ -244,8 +306,14 @@ public class MainActivity extends Activity {
   boolean hasApi = ApiProviders.find(providerId)!=null;
   apiMode.setText("API Chat");
   if(hasApi) startPageRow.addView(apiMode,new LinearLayout.LayoutParams(0,-2,1));
+  LinearLayout top = new LinearLayout(this);
+  top.setOrientation(LinearLayout.VERTICAL);
+  top.addView(startPageRow);
+  Button tools = new Button(this);
+  tools.setText("Page tools");
+  if (web != null) top.addView(tools, new LinearLayout.LayoutParams(-1, -2));
   AlertDialog settingsDialog = new AlertDialog.Builder(this).setTitle(siteName() + " settings")
-   .setView(startPageRow)
+   .setView(top)
    .setMultiChoiceItems(names, selected, (d, i, checked) -> selected[i] = checked)
    .setNegativeButton("Cancel", null)
    .setPositiveButton("Apply", (d, w) -> {
@@ -258,6 +326,7 @@ public class MainActivity extends Activity {
   startPage.setOnClickListener(v -> { settingsDialog.dismiss(); editStartPage(); });
   browserMode.setOnClickListener(v -> { settingsDialog.dismiss(); editBrowserMode(); });
   if(hasApi) apiMode.setOnClickListener(v -> { settingsDialog.dismiss(); ApiChatActivity.open(this,providerId); });
+  tools.setOnClickListener(v -> { settingsDialog.dismiss(); pageTools(); });
  }
 
  // ---- Text settings (line spacing, size, letter spacing, your own CSS) ----
@@ -305,14 +374,14 @@ public class MainActivity extends Activity {
   showBackgroundForPage(web == null ? null : web.getUrl());
  }
  private void showBackgroundForPage(String url) {
-  boolean visible = backgroundBitmap != null && ruled(url) &&
+  boolean visible = backgroundBitmap != null && ruled(url) && !plainPage() &&
    (!isChatGPT() || (chatStyleAllowed && !chatNavigationPending && ChatAuthGuard.mayCustomize(url)));
   if (wallpaper != null) wallpaper.setVisibility(visible ? View.VISIBLE : View.GONE);
   if (web != null) web.setBackgroundColor(visible ? android.graphics.Color.TRANSPARENT : android.graphics.Color.WHITE);
  }
  void applyTextZoom() {
-  if (web != null) web.getSettings().setTextZoom(isChatGPT() &&
-   (!chatStyleAllowed || chatNavigationPending || !ChatAuthGuard.mayCustomize(web.getUrl())) ? 100 : visualTextZoom());
+  if (web != null) web.getSettings().setTextZoom(plainPage() || (isChatGPT() &&
+   (!chatStyleAllowed || chatNavigationPending || !ChatAuthGuard.mayCustomize(web.getUrl()))) ? 100 : visualTextZoom());
  }
  EditText field(LinearLayout box, String label, String key, String hint, int inputType) {
   TextView t = new TextView(this); t.setText(label); t.setTextSize(18); box.addView(t);
@@ -352,6 +421,7 @@ public class MainActivity extends Activity {
  void filter() {
   if (web == null) return;
   String url = web.getUrl();
+  if (plainPage()) { chatStyleAllowed = false; showBackgroundForPage(url); applyTextZoom(); return; }
   if (isChatGPT() && (chatNavigationPending || !ChatAuthGuard.mayCustomize(url) || chatAuthGuard.isEmpty())) {
    chatStyleAllowed = false; showBackgroundForPage(url); applyTextZoom(); return;
   }
@@ -472,14 +542,52 @@ public class MainActivity extends Activity {
     }
     CookieManager.getInstance().flush();
    }
+   // A heavy chat page can lose WebView's renderer. Unhandled, that closes the
+   // whole app: https://developer.android.com/develop/ui/views/layout/webapps/handle-termination
+   @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail detail){
+    if (v.getParent() instanceof ViewGroup) ((ViewGroup) v.getParent()).removeView(v);
+    v.destroy();
+    if (v == web) { web = null; wallpaper = null; upload = null; chatNavigationEpoch++; showStopped(); }
+    return true;
+   }
   });
-  web.setWebChromeClient(new WebChromeClient(){@Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> cb,FileChooserParams p){if(upload!=null)upload.onReceiveValue(null);upload=cb;try{startActivityForResult(p.createIntent(),7);return true;}catch(Exception e){upload.onReceiveValue(null);upload=null;return false;}}});
-  web.setDownloadListener((url,ua,cd,mime,len)->{Uri u=Uri.parse(url);if(!"https".equals(u.getScheme())){Toast.makeText(this,"This download type is not supported",0).show();return;}try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception e){Toast.makeText(this,"No browser available",0).show();}});
+  web.setWebChromeClient(new WebChromeClient(){@Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> cb,FileChooserParams p){if(upload!=null)upload.onReceiveValue(null);upload=cb;try{startActivityForResult(pickFiles(p),7);return true;}catch(Exception e){upload.onReceiveValue(null);upload=null;return false;}}});
+  web.setDownloadListener((url,ua,cd,mime,len)->{if(FileSaver.supported()){if(web!=null)FileSaver.save(this,web,url,ua,cd,mime);return;}Uri u=Uri.parse(url);if(!"https".equals(u.getScheme())){Toast.makeText(this,"This download type is not supported",0).show();return;}try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception e){Toast.makeText(this,"No browser available",0).show();}});
   // if(state==null || web.restoreState(state)==null)web.loadUrl(HOME); (one site only, Dec 12, 2026)
   activeStartPage = savedStartPage();
   if (state == null || !activeStartPage.equals(state.getString("activeStartPage", ""))
       || web.restoreState(state) == null) openStartPage();
   if(ACTION_SETTINGS.equals(getIntent().getAction()))settings();
+ }
+ private Intent pickFiles(WebChromeClient.FileChooserParams p) {
+  Intent pick = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE);
+  pick.setType("*/*");
+  String[] types = PageTools.mimeTypes(p.getAcceptTypes(), e -> MimeTypeMap.getSingleton().getMimeTypeFromExtension(e));
+  if (types != null) pick.putExtra(Intent.EXTRA_MIME_TYPES, types);
+  if (p.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE) pick.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+  return pick;
+ }
+ private static Uri[] pickedFiles(int result, Intent data) {
+  if (result != RESULT_OK || data == null) return null;
+  ClipData many = data.getClipData();
+  if (many != null && many.getItemCount() > 0) {
+   Uri[] out = new Uri[many.getItemCount()];
+   for (int i = 0; i < out.length; i++) out[i] = many.getItemAt(i).getUri();
+   return out;
+  }
+  return data.getData() == null ? null : new Uri[] { data.getData() };
+ }
+ private void showStopped() {
+  LinearLayout box = new LinearLayout(this);
+  box.setOrientation(LinearLayout.VERTICAL);
+  box.setGravity(Gravity.CENTER);
+  int pad = (int) (20 * getResources().getDisplayMetrics().density);
+  box.setPadding(pad, pad, pad, pad);
+  TextView why = new TextView(this); why.setText("The page stopped. Nothing else was closed."); why.setTextSize(22);
+  why.setGravity(Gravity.CENTER);
+  Button again = new Button(this); again.setText("Load it again"); again.setTextSize(20);
+  again.setOnClickListener(v -> recreate());
+  box.addView(why); box.addView(again); setContentView(box);
  }
  @Override protected void onNewIntent(Intent intent) {
   super.onNewIntent(intent); setIntent(intent);
@@ -494,7 +602,8 @@ public class MainActivity extends Activity {
  }
  @Override protected void onActivityResult(int req,int res,Intent data){
   super.onActivityResult(req,res,data);
-  if(req==7 && upload!=null){upload.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res,data));upload=null;}
+  // upload.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res,data)) kept one file only (Dec 31, 2026).
+  if(req==7 && upload!=null){upload.onReceiveValue(pickedFiles(res,data));upload=null;}
   if(req==8 && backgroundPicker!=null){
    ValueCallback<Uri> callback=backgroundPicker; backgroundPicker=null;
    callback.onReceiveValue(res==RESULT_OK && data!=null ? data.getData() : null);
