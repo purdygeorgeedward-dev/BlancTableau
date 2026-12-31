@@ -95,7 +95,7 @@ Times are Mountain Time (America/Denver).
 ## Dec 30, 2026 — DeepSeek API mode (source branch)
 - Optional bundled API chat on DeepSeek Settings; existing release untouched.
 
-## Dec 31, 2026, 3:20 AM MST - per-site fixes (branch claude/per-llm-fixes)
+## Dec 31, 2026, 3:16 AM MST - per-site fixes (branch claude/per-llm-fixes)
 - Owner: "Determine how to make PWW functional. Add a branch with corrective code for each LLM to make it work right."
 - Based on build 12 (dot/pww-universal-api, 2acd562). Commits: all sites, ChatGPT, Claude, Claude Duet, Gemini, Grok, Perplexity. DeepSeek has no site-specific change.
 - Details and what needs a phone test: DEVELOPER_HANDOFF.md. No APK build or release.
