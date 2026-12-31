@@ -36,7 +36,8 @@ public class MainActivity extends Activity {
  /* Pages the rules apply to. */
  String[] ruledHosts() { return new String[] { "chatgpt.com" }; }
  /* Extra pages that stay inside the app (sign-in), without rules. */
- String[] signInHosts() { return new String[] { "auth.openai.com", "auth0.openai.com" }; }
+ /* chat.openai.com is ChatGPT's old address; without it an old link leaves the app. */
+ String[] signInHosts() { return new String[] { "auth.openai.com", "auth0.openai.com", "chat.openai.com" }; }
  /* Page tools (Dec 31, 2026). linkHosts: this icon's own pages. resetHosts:
     whose cookies "Reset this sign-in" clears. */
  String[] linkHosts() {
@@ -44,7 +45,9 @@ public class MainActivity extends Activity {
   all.addAll(Arrays.asList(signInHosts()));
   return all.toArray(new String[0]);
  }
- String[] resetHosts() { return linkHosts(); }
+ /* ChatGPT keeps sign-in cookies on openai.com too, and stale ones there are a
+    likely source of "client_id_not_found_in_session". */
+ String[] resetHosts() { return new String[] { "chatgpt.com", "auth.openai.com", "auth0.openai.com", "openai.com" }; }
  static boolean hostIn(String h, String[] list) { if (h == null) return false; for (String d : list) if (h.equals(d) || h.endsWith("." + d)) return true; return false; }
  static final String ACTION_SETTINGS = "com.purdydesign.dusty.SETTINGS";
 

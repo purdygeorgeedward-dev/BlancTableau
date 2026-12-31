@@ -4,6 +4,7 @@ package com.purdydesign.dusty;
 abstract class DirectSiteActivity extends MainActivity {
  @Override String rulesAsset() { return ""; }
  @Override String[] signInHosts() { return new String[0]; }
+ @Override String[] resetHosts() { return linkHosts(); }
  @Override void filter() { /* Keep the provider page unmodified. */ }
  @Override void settings() {
   String providerId=apiProviderId();

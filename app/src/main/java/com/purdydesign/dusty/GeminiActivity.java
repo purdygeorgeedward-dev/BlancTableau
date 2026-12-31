@@ -12,4 +12,5 @@ public class GeminiActivity extends MainActivity {
  @Override String apiProviderId() { return "gemini"; }
  @Override String[] ruledHosts() { return new String[] { "gemini.google.com" }; }
  @Override String[] signInHosts() { return new String[0]; }
+ @Override String[] resetHosts() { return linkHosts(); }
 }

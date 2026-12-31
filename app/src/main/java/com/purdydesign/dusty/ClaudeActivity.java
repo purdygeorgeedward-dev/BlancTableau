@@ -11,4 +11,5 @@ public class ClaudeActivity extends MainActivity {
  @Override String apiProviderId() { return "claude"; }
  @Override String[] ruledHosts() { return new String[] { "claude.ai" }; }
  @Override String[] signInHosts() { return new String[0]; }
+ @Override String[] resetHosts() { return linkHosts(); }
 }
