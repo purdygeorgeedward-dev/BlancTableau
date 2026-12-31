@@ -38,6 +38,20 @@ final class PageTools {
   } catch (java.net.URISyntaxException e) { return false; }
  }
 
+ /** True for a sign-in page, judged by its address. Chat addresses don't use these words. */
+ static boolean isSignInPage(String url) {
+  if (url == null) return false;
+  try {
+   String path = new URI(url).getPath();
+   if (path != null)
+    for (String part : path.toLowerCase(Locale.ROOT).split("/")) if (SIGN_IN.contains(part)) return true;
+   return false;
+  } catch (java.net.URISyntaxException e) { return false; }
+ }
+ private static final java.util.Set<String> SIGN_IN = new java.util.HashSet<>(java.util.Arrays.asList(
+  "login", "log-in", "logout", "signin", "sign-in", "signup", "sign-up", "magic-link",
+  "auth", "oauth", "oauth2", "authorize", "callback", "verify", "sso", "challenge"));
+
  /**
   * MIME types for a file input's accept list, or null for "any file". WebView's own
   * intent uses only the first entry, and an entry like ".md" matches no file.

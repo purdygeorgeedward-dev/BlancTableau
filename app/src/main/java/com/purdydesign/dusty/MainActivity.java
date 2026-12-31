@@ -47,6 +47,13 @@ public class MainActivity extends Activity {
  }
  /* ChatGPT keeps sign-in cookies on openai.com too, and stale ones there are a
     likely source of "client_id_not_found_in_session". */
+ /* True where the site signs in by an emailed link: tapping it in mail opens the
+    phone's browser, so Page tools offers to open the pasted link here instead. */
+ boolean linkSignIn() { return false; }
+ /* Pages left exactly as the site made them. */
+ boolean skipPage(String url) { return false; }
+ /* Called for every address change, including ones the page makes without loading. */
+ void onPageChanged(String url) { if (!isChatGPT()) filter(); }
  String[] resetHosts() { return new String[] { "chatgpt.com", "auth.openai.com", "auth0.openai.com", "openai.com" }; }
  static boolean hostIn(String h, String[] list) { if (h == null) return false; for (String d : list) if (h.equals(d) || h.endsWith("." + d)) return true; return false; }
  static final String ACTION_SETTINGS = "com.purdydesign.dusty.SETTINGS";
@@ -113,6 +120,7 @@ public class MainActivity extends Activity {
   List<Runnable> actions = new ArrayList<>();
   names.add("Reload this page"); actions.add(() -> web.reload());
   names.add("Go to the start page"); actions.add(this::openStartPage);
+  if (linkSignIn()) { names.add("Paste a sign-in link"); actions.add(this::pasteSignInLink); }
   if (!rulesAsset().isEmpty()) {
    final boolean plain = plainPage();
    names.add(plain ? "Turn app page changes on" : "Turn app page changes off");
@@ -125,6 +133,34 @@ public class MainActivity extends Activity {
   new AlertDialog.Builder(this).setTitle(siteName() + " page tools")
    .setItems(names.toArray(new String[0]), (d, i) -> { if (web != null) actions.get(i).run(); })
    .setNegativeButton("Cancel", null).show();
+ }
+ private void pasteSignInLink() {
+  LinearLayout box = new LinearLayout(this);
+  box.setOrientation(LinearLayout.VERTICAL);
+  int pad = (int) (20 * getResources().getDisplayMetrics().density);
+  box.setPadding(pad, pad / 2, pad, 0);
+  TextView how = new TextView(this);
+  how.setText("Ask the site for the sign-in email here in the app. In your mail, press and hold the link and copy it. Don't tap it first. Then paste it below.");
+  how.setTextSize(18); box.addView(how);
+  EditText input = new EditText(this);
+  input.setHint("https://"); input.setSingleLine(true); input.setTextSize(18);
+  input.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_URI);
+  box.addView(input);
+  AlertDialog dialog = new AlertDialog.Builder(this).setTitle("Sign-in link").setView(box)
+   .setNegativeButton("Cancel", null).setNeutralButton("Paste", null).setPositiveButton("Open", null).show();
+  dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
+   ClipData clip = ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).getPrimaryClip();
+   if (clip != null && clip.getItemCount() > 0) input.setText(clip.getItemAt(0).coerceToText(this));
+  });
+  dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+   String link = PageTools.extractLink(input.getText().toString());
+   if (!PageTools.onHosts(link, linkHosts())) {
+    input.setError("That isn't a " + linkHosts()[0] + " link");
+    return;
+   }
+   dialog.dismiss();
+   if (web != null) web.loadUrl(link);
+  });
  }
  private void confirmResetSignIn() {
   new AlertDialog.Builder(this).setTitle("Reset this sign-in?")
@@ -377,7 +413,7 @@ public class MainActivity extends Activity {
   showBackgroundForPage(web == null ? null : web.getUrl());
  }
  private void showBackgroundForPage(String url) {
-  boolean visible = backgroundBitmap != null && ruled(url) && !plainPage() &&
+  boolean visible = backgroundBitmap != null && ruled(url) && !plainPage() && !skipPage(url) &&
    (!isChatGPT() || (chatStyleAllowed && !chatNavigationPending && ChatAuthGuard.mayCustomize(url)));
   if (wallpaper != null) wallpaper.setVisibility(visible ? View.VISIBLE : View.GONE);
   if (web != null) web.setBackgroundColor(visible ? android.graphics.Color.TRANSPARENT : android.graphics.Color.WHITE);
@@ -424,7 +460,7 @@ public class MainActivity extends Activity {
  void filter() {
   if (web == null) return;
   String url = web.getUrl();
-  if (plainPage()) { chatStyleAllowed = false; showBackgroundForPage(url); applyTextZoom(); return; }
+  if (plainPage() || skipPage(url)) { chatStyleAllowed = false; showBackgroundForPage(url); applyTextZoom(); return; }
   if (isChatGPT() && (chatNavigationPending || !ChatAuthGuard.mayCustomize(url) || chatAuthGuard.isEmpty())) {
    chatStyleAllowed = false; showBackgroundForPage(url); applyTextZoom(); return;
   }
@@ -544,6 +580,9 @@ public class MainActivity extends Activity {
      retryChatStyle(url);
     }
     CookieManager.getInstance().flush();
+   }
+   @Override public void doUpdateVisitedHistory(WebView v,String url,boolean isReload){
+    if (v == web) onPageChanged(url);
    }
    // A heavy chat page can lose WebView's renderer. Unhandled, that closes the
    // whole app: https://developer.android.com/develop/ui/views/layout/webapps/handle-termination

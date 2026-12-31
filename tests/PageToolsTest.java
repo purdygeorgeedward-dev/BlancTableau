@@ -21,6 +21,10 @@ final class PageToolsTest {
   check(PageTools.mimeTypes(new String[] {"*/*"}, map) == null, "any");
   check("_.._etc_passwd".equals(PageTools.safeFileName("../../etc/passwd")), "no folders: " + PageTools.safeFileName("../../etc/passwd"));
   check("download".equals(PageTools.safeFileName("...")) && "download".equals(PageTools.safeFileName(null)), "empty name");
+  for (String u : new String[] {"https://claude.ai/login", "https://claude.ai/login?returnTo=%2Fmessages", "https://claude.ai/magic-link#a:b"})
+   check(PageTools.isSignInPage(u), "sign-in " + u);
+  for (String u : new String[] {null, "https://claude.ai/new", "https://claude.ai/messages", "https://claude.ai/chat/abc", "https://claude.ai/"})
+   check(!PageTools.isSignInPage(u), "not sign-in " + u);
   System.out.println(checks + " page tool checks passed.");
  }
 }
