@@ -48,6 +48,12 @@ final class PageTools {
    return false;
   } catch (java.net.URISyntaxException e) { return false; }
  }
+ /** Where claude.ai drops you after signing in: the plain chat, not Duet. */
+ static boolean isClaudeHome(String url) {
+  if (!onHosts(url, new String[] { "claude.ai" })) return false;
+  String path = URI.create(url.split("[?#]", 2)[0]).getPath();
+  return path == null || path.isEmpty() || path.equals("/") || path.equals("/new");
+ }
  private static final java.util.Set<String> SIGN_IN = new java.util.HashSet<>(java.util.Arrays.asList(
   "login", "log-in", "logout", "signin", "sign-in", "signup", "sign-up", "magic-link",
   "auth", "oauth", "oauth2", "authorize", "callback", "verify", "sso", "challenge"));

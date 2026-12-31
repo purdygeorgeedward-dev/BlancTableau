@@ -285,7 +285,7 @@ public class MainActivity extends Activity {
   String validated = StartPage.validate(prefs().getString(startPageKey(), ""));
   return validated == null ? "" : validated;
  }
- private void openStartPage() {
+ void openStartPage() {
   activeStartPage = savedStartPage();
   web.loadUrl(activeStartPage.isEmpty() ? home() : activeStartPage);
  }

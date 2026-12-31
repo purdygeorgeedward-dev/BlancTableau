@@ -25,6 +25,9 @@ final class PageToolsTest {
    check(PageTools.isSignInPage(u), "sign-in " + u);
   for (String u : new String[] {null, "https://claude.ai/new", "https://claude.ai/messages", "https://claude.ai/chat/abc", "https://claude.ai/"})
    check(!PageTools.isSignInPage(u), "not sign-in " + u);
+  check(PageTools.isClaudeHome("https://claude.ai/new") && PageTools.isClaudeHome("https://claude.ai/?x=1"), "claude home");
+  check(!PageTools.isClaudeHome("https://claude.ai/messages") && !PageTools.isClaudeHome("https://claude.ai/chat/a")
+    && !PageTools.isClaudeHome("https://bad.test/new") && !PageTools.isClaudeHome(null), "not claude home");
   System.out.println(checks + " page tool checks passed.");
  }
 }
