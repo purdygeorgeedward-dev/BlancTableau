@@ -191,3 +191,9 @@ reject embedded WebViews; do not bypass provider restrictions.
 
 ## Dec 30, 2026 — Optional DeepSeek API mode
 - Preview 4 base retained, new mode separate from web. See [implementation and test checklist](DEEPSEEK_API_MODE.md).
+
+
+## Jan 1, 2027 — Native WebView pinch zoom
+- Based on Preview 5 / build 12 source (2acd562). Enable `setSupportZoom(true)`, `setBuiltInZoomControls(true)` and `setDisplayZoomControls(false)` in the shared `MainActivity` WebView (all seven web launchers) and the separate bundled DeepSeek API WebView. No floating zoom controls, touch interceptors, viewport changes, or JavaScript injection. Existing text-size settings, keyboard insets, login/cookies, CSS, package, artwork and native API clients unchanged.
+- Android WebSettings docs: https://developer.android.com/reference/android/webkit/WebSettings#setBuiltInZoomControls(boolean). Chromium implements multi-touch independently of wide viewport: https://chromium.googlesource.com/chromium/src/+/refs/heads/main/android_webview/java/src/org/chromium/android_webview/AwSettings.java.
+- Test on Galaxy A26: pinch in/out on a long chat in all seven launchers, including after scrolling and with keyboard open/closed; check text entry, input focus, attachments, sign-in, rotation, page links and saved visual style. Check zoom on the bundled DeepSeek API UI; browser-backed mode is controlled by the external browser. Source tests are not a physical gesture test. No build or release yet.

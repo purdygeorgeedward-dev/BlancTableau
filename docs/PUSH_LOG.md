@@ -94,3 +94,6 @@ Times are Mountain Time (America/Denver).
 
 ## Dec 30, 2026 — DeepSeek API mode (source branch)
 - Optional bundled API chat on DeepSeek Settings; existing release untouched.
+
+## Jan 1, 2027 — pinch zoom (source-only)
+- Added native two-finger zoom to both WebView creation sites; all seven website launchers inherit the main setting. Kept existing mobile layout, keyboard and authentication paths unchanged. Added source regression checks to manual CI. No artwork, packaging, or release changes.

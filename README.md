@@ -15,6 +15,10 @@ Long-press any PWW launcher icon, choose **Settings → Browsing Mode**. Each la
 
 Save a mode and reopen the launcher icon to switch. If a selected browser-backed tab is closed, Open site and Settings are available. Custom Tabs rely on the installed browser and each provider's supported authentication methods.
 
+### Pinch zoom
+
+In Customizable WebView mode, pinch with two fingers to enlarge or reduce the whole page. This is separate from the existing Text size preference. Floating zoom buttons are hidden. The bundled DeepSeek API WebView also enables native pinch gestures. Browser-backed mode follows the installed browser's behavior; the other native API clients are separate. Actual zoom range and gesture handling depend on the WebView and page.
+
 ## API Chat (optional)
 
 Long-press **PWW ChatGPT, Claude, Gemini, Grok or Perplexity → Settings → API Chat**. Each connects directly using your own API key, independent from the provider's website and subscription. The Android-native client supports streaming responses, model selection, local chat history, selected-file input, and provider-specific optional tools. Each key is encrypted separately on your device. Choose Web mode at any time to return to the existing website session.

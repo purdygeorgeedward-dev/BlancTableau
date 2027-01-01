@@ -449,6 +449,10 @@ public class MainActivity extends Activity {
   // The shared light Activity theme gives every WebView a light color-scheme preference.
   // Disable optional automatic darkening; do not override a provider's explicit theme or saved CSS.
   if (Build.VERSION.SDK_INT >= 33) s.setAlgorithmicDarkeningAllowed(false);
+  // Native two-finger page zoom; preserve the mobile viewport and text settings.
+  s.setSupportZoom(true);
+  s.setBuiltInZoomControls(true);
+  s.setDisplayZoomControls(false);
   s.setMediaPlaybackRequiresUserGesture(true);
   applyTextZoom();
   CookieManager.getInstance().setAcceptCookie(true);CookieManager.getInstance().setAcceptThirdPartyCookies(web,true);

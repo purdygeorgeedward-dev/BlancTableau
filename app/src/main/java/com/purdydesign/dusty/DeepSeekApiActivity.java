@@ -68,6 +68,10 @@ public final class DeepSeekApiActivity extends Activity {
   settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
   settings.setJavaScriptCanOpenWindowsAutomatically(false);
   settings.setSupportMultipleWindows(false);
+  // Native two-finger page zoom; preserve the mobile viewport and text settings.
+  settings.setSupportZoom(true);
+  settings.setBuiltInZoomControls(true);
+  settings.setDisplayZoomControls(false);
   settings.setMediaPlaybackRequiresUserGesture(true);
   if (Build.VERSION.SDK_INT >= 33) settings.setAlgorithmicDarkeningAllowed(false);
   CookieManager.getInstance().setAcceptThirdPartyCookies(web,false);
